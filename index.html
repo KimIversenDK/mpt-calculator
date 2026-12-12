@@ -86,12 +86,26 @@
       transform: scale(0.98);
     }
 
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
     .btn-primary {
       background: var(--navy);
       color: #fff;
     }
-    .btn-primary:hover {
+    .btn-primary:hover:not(:disabled) {
       background: var(--navy-dark);
+    }
+
+    .btn-accent {
+      background: var(--blue);
+      color: #fff;
+    }
+    .btn-accent:hover:not(:disabled) {
+      background: #005a96;
     }
 
     .btn-top {
@@ -214,6 +228,93 @@
       font-size: 0.78rem;
       font-weight: 500;
       color: var(--muted);
+    }
+
+    /* --- Yahoo Finance Auto-Fetch Card --- */
+    .fetch-card {
+      border-color: #bfd7ee;
+      background: linear-gradient(180deg, #f7fbff 0%, #ffffff 100%);
+    }
+
+    .fetch-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .fetch-row input[type="text"] {
+      flex: 1 1 auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 14px;
+      text-transform: uppercase;
+    }
+
+    .fetch-options {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .fetch-status {
+      display: none;
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: 7px;
+      font-size: 0.81rem;
+      line-height: 1.38;
+      font-weight: 500;
+    }
+
+    .fetch-status.info {
+      display: block;
+      background: var(--blue-soft);
+      color: var(--navy);
+      border: 1px solid #c5dcf3;
+    }
+
+    .fetch-status.ok {
+      display: block;
+      background: #eaf7ee;
+      color: #0b5d27;
+      border: 1px solid #bfe6cb;
+    }
+
+    .fetch-status.err {
+      display: block;
+      background: #fdecec;
+      color: #9b1c1c;
+      border: 1px solid #f5b5b5;
+    }
+
+    .advanced-proxy {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .advanced-proxy summary {
+      cursor: pointer;
+      user-select: none;
+      color: var(--navy);
+      font-weight: 600;
+    }
+
+    .advanced-proxy-body {
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .advanced-proxy-body input[type="text"] {
+      font-size: 13px;
+      min-height: 32px;
+      padding: 4px 8px;
     }
 
     /* --- Form Controls --- */
@@ -676,6 +777,42 @@
     <section class="col-left">
       <div id="errorBanner" class="error-banner"></div>
 
+      <!-- 0. Auto-Fill from Yahoo Finance -->
+      <div class="card fetch-card">
+        <h2 class="card-title">
+          <span>
+            Auto-Fill from Yahoo Finance
+            <button type="button" class="help-badge" data-help="Enter 2 to 5 Yahoo Finance tickers separated by commas (e.g. QQQ, LMT, UNH, GLD, DBMF or BA.L). Fetches monthly dividend-adjusted prices over the common history, calculates annualized arithmetic return, standard deviation, and pairwise correlations, then plots the Efficient Frontier automatically.">?</button>
+          </span>
+          <span class="card-subtitle">Monthly total return</span>
+        </h2>
+        <div class="fetch-row">
+          <input type="text" id="tickerInput" placeholder="e.g. QQQ, LMT, UNH, GLD, DBMF" autocomplete="off" spellcheck="false" title="Enter 2 to 5 Yahoo Finance tickers separated by commas">
+          <button type="button" class="btn-accent" id="btnFetchTickers" style="white-space:nowrap;">Fetch &amp; Calculate</button>
+        </div>
+        <div class="fetch-options">
+          <div class="field-inline">
+            <label for="fetchRange" style="font-size:0.8rem;">History:</label>
+            <select id="fetchRange" style="width:auto; min-height:30px; font-size:0.82rem; padding:3px 7px;">
+              <option value="max" selected>Max common</option>
+              <option value="20y">20 years</option>
+              <option value="10y">10 years</option>
+              <option value="5y">5 years</option>
+              <option value="3y">3 years</option>
+            </select>
+          </div>
+          <span>Supports US &amp; intl. tickers (e.g. BA.L, ASML.AS)</span>
+        </div>
+        <div id="fetchStatus" class="fetch-status"></div>
+        <details class="advanced-proxy">
+          <summary>Advanced: Custom CORS Proxy (optional)</summary>
+          <div class="advanced-proxy-body">
+            <span>By default, public CORS proxies are tried automatically. If you later deploy your own Cloudflare Worker, paste its URL prefix here (e.g. <code>https://my-worker.workers.dev/?url=</code>):</span>
+            <input type="text" id="customProxyInput" placeholder="Leave blank to use automatic public proxies" autocomplete="off" spellcheck="false">
+          </div>
+        </details>
+      </div>
+
       <!-- 1. Settings -->
       <div class="card">
         <h2 class="card-title">Settings</h2>
@@ -807,7 +944,7 @@
           <table class="results-table" id="resultsTable"></table>
         </div>
         <div class="formula-note">
-          CAGR (geometric return) ≈ μ − ½σ²  | 
+          CAGR (geometric return) ≈ μ − ½σ² |
           Rebalancing bonus ≈ ½(Σw<sub>i</sub>σ<sub>i</sub>² − σ<sub>p</sub>²).
           Both decimal points and commas are accepted in number fields.
         </div>
@@ -835,6 +972,7 @@
 
   const MAX_ASSETS = 5;
   const STORAGE_KEY = "mpt_efficient_frontier_state_en_v1";
+  const PROXY_STORAGE_KEY = "mpt_custom_cors_proxy_v1";
 
   const DEFAULT_STATE = {
     scenario_name: "30-20-20-15-15 Conservative",
@@ -843,18 +981,18 @@
     allow_short: false,
     show_custom: true,
     assets: [
-      { name: "Equities",  ret: "9.5", std: "13.98", min_w: "0", max_w: "60", custom_w: "30" },
-      { name: "CAT-bonds", ret: "6.5", std: "9.0",   min_w: "0", max_w: "25", custom_w: "20" },
-      { name: "DBMF",      ret: "7.0", std: "10.45", min_w: "0", max_w: "25", custom_w: "20" },
-      { name: "Gold",      ret: "6.5", std: "16.97", min_w: "0", max_w: "25", custom_w: "15" },
-      { name: "TLT",       ret: "5.0", std: "13.42", min_w: "0", max_w: "25", custom_w: "15" }
+      { name: "Equities", ret: "9.5", std: "13.98", min_w: "0", max_w: "60", custom_w: "30" },
+      { name: "CAT-bonds", ret: "6.5", std: "9.0", min_w: "0", max_w: "25", custom_w: "20" },
+      { name: "DBMF", ret: "7.0", std: "10.45", min_w: "0", max_w: "25", custom_w: "20" },
+      { name: "Gold", ret: "6.5", std: "16.97", min_w: "0", max_w: "25", custom_w: "15" },
+      { name: "TLT", ret: "5.0", std: "13.42", min_w: "0", max_w: "25", custom_w: "15" }
     ],
     corr_matrix: [
-      ["1.00",   "0.174",  "0.002",  "0.108", "-0.125"],
-      ["0.174",  "1.00",   "-0.072", "0.078", "0.115"],
-      ["0.002",  "-0.072", "1.00",   "0.215", "0.104"],
-      ["0.108",  "0.078",  "0.215",  "1.00",  "0.230"],
-      ["-0.125", "0.115",  "0.104",  "0.230", "1.00"]
+      ["1.00", "0.174", "0.002", "0.108", "-0.125"],
+      ["0.174", "1.00", "-0.072", "0.078", "0.115"],
+      ["0.002", "-0.072", "1.00", "0.215", "0.104"],
+      ["0.108", "0.078", "0.215", "1.00", "0.230"],
+      ["-0.125", "0.115", "0.104", "0.230", "1.00"]
     ]
   };
 
@@ -954,10 +1092,10 @@
 
   function escapeHtml(s) {
     return String(s)
-      .replace(/&/g, "\u0026amp;")
-      .replace(/</g, "\u0026lt;")
-      .replace(/>/g, "\u0026gt;")
-      .replace(/"/g, "\u0026quot;");
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
   }
 
   function dot(a, b) {
@@ -1224,7 +1362,7 @@
   function runMPT(inp) {
     const { n, rets: mu, stds, cov, rf, allowShort } = inp;
     const minW = allowShort ? new Array(n).fill(-5.0) : inp.minWs;
-    const maxW = allowShort ? new Array(n).fill(5.0)  : inp.maxWs;
+    const maxW = allowShort ? new Array(n).fill(5.0) : inp.maxWs;
     const assetVars = stds.map(s => s * s);
 
     function portStats(w) {
@@ -1380,6 +1518,290 @@
     return { inputs: inp, tangency, gmvp, custom, efUpper, efLower };
   }
 
+  // --- Yahoo Finance Fetcher (CORS Proxy with Automatic Fallback) ---
+  function setFetchStatus(kind, msg) {
+    const el = document.getElementById("fetchStatus");
+    if (!msg) {
+      el.className = "fetch-status";
+      el.textContent = "";
+      return;
+    }
+    el.className = `fetch-status ${kind}`;
+    el.textContent = msg;
+  }
+
+  async function fetchJsonWithTimeout(url, timeoutMs = 12000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const resp = await fetch(url, {
+        method: "GET",
+        signal: controller.signal,
+        headers: { "Accept": "application/json, text/plain, */*" }
+      });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const text = await resp.text();
+      return JSON.parse(text);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function buildProxyCandidates(targetUrl) {
+    const customPrefix = (document.getElementById("customProxyInput").value || "").trim();
+    const list = [];
+    if (customPrefix) {
+      if (customPrefix.includes("{url}")) {
+        list.push({ name: "Custom proxy", url: customPrefix.replace("{url}", encodeURIComponent(targetUrl)) });
+      } else {
+        list.push({ name: "Custom proxy", url: customPrefix + encodeURIComponent(targetUrl) });
+      }
+    }
+    list.push(
+      { name: "corsproxy.io", url: `https://corsproxy.io/?url=${encodeURIComponent(targetUrl)}` },
+      { name: "allorigins.win", url: `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}` },
+      { name: "codetabs.com", url: `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}` }
+    );
+    return list;
+  }
+
+  async function fetchYahooMonthlySeries(ticker, range) {
+    const hosts = [
+      `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ticker)}?range=${encodeURIComponent(range)}&interval=1mo&events=div%2Csplits`,
+      `https://query2.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ticker)}?range=${encodeURIComponent(range)}&interval=1mo&events=div%2Csplits`
+    ];
+
+    let lastErr = null;
+    for (const targetUrl of hosts) {
+      const candidates = buildProxyCandidates(targetUrl);
+      for (const cand of candidates) {
+        try {
+          const json = await fetchJsonWithTimeout(cand.url, 12000);
+          if (json && json.chart && json.chart.error) {
+            throw new Error(json.chart.error.description || `Ticker '${ticker}' not found.`);
+          }
+          const result = json && json.chart && json.chart.result && json.chart.result[0];
+          if (!result || !Array.isArray(result.timestamp) || result.timestamp.length < 3) {
+            throw new Error(`No historical monthly data returned for '${ticker}'.`);
+          }
+
+          const timestamps = result.timestamp;
+          const adjArr = result.indicators &&
+            result.indicators.adjclose &&
+            result.indicators.adjclose[0] &&
+            Array.isArray(result.indicators.adjclose[0].adjclose)
+            ? result.indicators.adjclose[0].adjclose
+            : null;
+          const closeArr = result.indicators &&
+            result.indicators.quote &&
+            result.indicators.quote[0] &&
+            Array.isArray(result.indicators.quote[0].close)
+            ? result.indicators.quote[0].close
+            : null;
+          const prices = adjArr || closeArr;
+          if (!prices) throw new Error(`Missing price series for '${ticker}'.`);
+
+          const byMonth = new Map();
+          for (let i = 0; i < timestamps.length; i++) {
+            const p = prices[i];
+            const ts = timestamps[i];
+            if (p === null || p === undefined || !Number.isFinite(p) || p <= 0 || !Number.isFinite(ts)) continue;
+            const d = new Date(ts * 1000);
+            const ym = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+            byMonth.set(ym, p);
+          }
+
+          if (byMonth.size < 6) {
+            throw new Error(`Too few monthly data points for '${ticker}' (${byMonth.size} months).`);
+          }
+          return { ticker, byMonth, usedAdj: Boolean(adjArr), proxyUsed: cand.name };
+        } catch (err) {
+          lastErr = err;
+          // If Yahoo explicitly said ticker not found, don't waste time on more proxies
+          if (err && /not found|no data|delisted/i.test(String(err.message))) {
+            throw err;
+          }
+        }
+      }
+    }
+    throw new Error(`Failed to fetch '${ticker}' (${lastErr ? lastErr.message : "network/proxy error"}).`);
+  }
+
+  function computeMonthlyStats(seriesList) {
+    const n = seriesList.length;
+    // Find exact common YYYY-MM keys across all tickers
+    const firstKeys = Array.from(seriesList[0].byMonth.keys());
+    const commonMonths = firstKeys
+      .filter(ym => seriesList.every(s => s.byMonth.has(ym)))
+      .sort();
+
+    if (commonMonths.length < 7) {
+      throw new Error(
+        `Only ${commonMonths.length} overlapping months found across all tickers. At least 7 months (6 return periods) are required.`
+      );
+    }
+
+    // Monthly simple returns
+    const M = commonMonths.length - 1;
+    const returns = Array.from({ length: n }, () => new Array(M));
+    for (let i = 0; i < n; i++) {
+      const map = seriesList[i].byMonth;
+      for (let t = 0; t < M; t++) {
+        const p0 = map.get(commonMonths[t]);
+        const p1 = map.get(commonMonths[t + 1]);
+        returns[i][t] = (p1 - p0) / p0;
+      }
+    }
+
+    const means = new Array(n);
+    const stdsMonthly = new Array(n);
+    const annRetsPct = new Array(n);
+    const annStdsPct = new Array(n);
+
+    for (let i = 0; i < n; i++) {
+      const r = returns[i];
+      let sum = 0;
+      for (let t = 0; t < M; t++) sum += r[t];
+      const mean = sum / M;
+      means[i] = mean;
+
+      let sq = 0;
+      for (let t = 0; t < M; t++) {
+        const d = r[t] - mean;
+        sq += d * d;
+      }
+      const stdM = Math.sqrt(sq / (M - 1));
+      stdsMonthly[i] = stdM;
+
+      annRetsPct[i] = mean * 12 * 100;
+      annStdsPct[i] = stdM * Math.sqrt(12) * 100;
+    }
+
+    const corr = Array.from({ length: n }, (_, i) =>
+      Array.from({ length: n }, (_, j) => (i === j ? 1.0 : 0.0))
+    );
+
+    for (let i = 0; i < n; i++) {
+      for (let j = i + 1; j < n; j++) {
+        let covSum = 0;
+        for (let t = 0; t < M; t++) {
+          covSum += (returns[i][t] - means[i]) * (returns[j][t] - means[j]);
+        }
+        const denom = (M - 1) * stdsMonthly[i] * stdsMonthly[j];
+        let c = denom > 0 ? covSum / denom : 0;
+        c = Math.max(-1, Math.min(1, c));
+        corr[i][j] = c;
+        corr[j][i] = c;
+      }
+    }
+
+    return {
+      startYM: commonMonths[0],
+      endYM: commonMonths[commonMonths.length - 1],
+      months: M,
+      annRetsPct,
+      annStdsPct,
+      corr
+    };
+  }
+
+  async function handleFetchTickers() {
+    const raw = document.getElementById("tickerInput").value;
+    const range = document.getElementById("fetchRange").value;
+    const tickers = raw
+      .split(/[,;\s]+/)
+      .map(t => t.trim().toUpperCase())
+      .filter(Boolean);
+
+    const uniqueTickers = [];
+    for (const t of tickers) {
+      if (!uniqueTickers.includes(t)) uniqueTickers.push(t);
+    }
+
+    if (uniqueTickers.length < 2 || uniqueTickers.length > MAX_ASSETS) {
+      setFetchStatus("err", "Please enter between 2 and 5 unique tickers separated by commas (e.g. QQQ, LMT, UNH, GLD, DBMF).");
+      return;
+    }
+
+    const btn = document.getElementById("btnFetchTickers");
+    btn.disabled = true;
+    const origText = btn.textContent;
+    btn.textContent = "Fetching...";
+    setFetchStatus("info", `Fetching monthly data for ${uniqueTickers.join(", ")} from Yahoo Finance...`);
+
+    try {
+      const seriesList = await Promise.all(
+        uniqueTickers.map(t => fetchYahooMonthlySeries(t, range))
+      );
+
+      const stats = computeMonthlyStats(seriesList);
+      const n = uniqueTickers.length;
+
+      // Update form state cleanly
+      document.getElementById("numAssets").value = String(n);
+      document.getElementById("scenarioName").value = `${uniqueTickers.join(", ")} (${stats.startYM.slice(0, 4)}-${stats.endYM.slice(0, 4)})`;
+
+      // Equal custom weights summing to exactly 100.0
+      const baseW = Math.floor((1000 / n)) / 10;
+      const customWs = new Array(n).fill(baseW);
+      const rem = Math.round((100 - baseW * n) * 10) / 10;
+      customWs[n - 1] = Math.round((customWs[n - 1] + rem) * 10) / 10;
+
+      // Check if existing Min/Max bounds remain feasible for n assets
+      let sumMin = 0, sumMax = 0, boundsValid = true;
+      for (let i = 0; i < n; i++) {
+        const mn = parseNum(assetInputs[i].min_w.value);
+        const mx = parseNum(assetInputs[i].max_w.value);
+        if (Number.isNaN(mn) || Number.isNaN(mx) || mn > mx) {
+          boundsValid = false;
+          break;
+        }
+        sumMin += mn;
+        sumMax += mx;
+      }
+      const resetBounds = !boundsValid || sumMin > 100 || sumMax < 100;
+
+      for (let i = 0; i < n; i++) {
+        assetInputs[i].name.value = uniqueTickers[i];
+        assetInputs[i].ret.value = stats.annRetsPct[i].toFixed(2);
+        assetInputs[i].std.value = Math.max(0.01, stats.annStdsPct[i]).toFixed(2);
+        if (resetBounds) {
+          assetInputs[i].min_w.value = "0";
+          assetInputs[i].max_w.value = "100";
+        }
+        assetInputs[i].custom_w.value = String(customWs[i]);
+      }
+
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < n; j++) {
+          if (i === j) {
+            corrInputs[i][j].value = "1.00";
+          } else {
+            corrInputs[i][j].value = stats.corr[i][j].toFixed(3);
+          }
+        }
+      }
+
+      updateCorrHeaders();
+      updateActiveRows();
+      calculateAndRender();
+
+      const boundsNote = resetBounds ? " · Min/Max reset to 0–100%" : "";
+      setFetchStatus(
+        "ok",
+        `Loaded ${n} tickers · Common period: ${stats.startYM} to ${stats.endYM} (${stats.months} monthly returns, adj. close)${boundsNote}.`
+      );
+    } catch (err) {
+      setFetchStatus(
+        "err",
+        `${err.message} If public CORS proxies are temporarily rate-limited, try again in a few seconds or set a custom proxy below.`
+      );
+    } finally {
+      btn.disabled = false;
+      btn.textContent = origText;
+    }
+  }
+
   // --- Build Input Tables ---
   const assetTbody = document.getElementById("assetTableBody");
   const corrTable = document.getElementById("corrTable");
@@ -1399,12 +1821,12 @@
       tr.appendChild(tdTag);
 
       const cols = [
-        { key: "name",     num: false, mode: "text",    tip: `Asset ${i + 1}: Name or ticker label` },
-        { key: "ret",      num: true,  mode: "text",    tip: `Asset ${i + 1}: Expected annual arithmetic return (%)` },
-        { key: "std",      num: true,  mode: "decimal", tip: `Asset ${i + 1}: Expected annualized standard deviation / volatility (%)` },
-        { key: "min_w",    num: true,  mode: "text",    tip: `Asset ${i + 1}: Minimum allowed portfolio weight (%)` },
-        { key: "max_w",    num: true,  mode: "decimal", tip: `Asset ${i + 1}: Maximum allowed portfolio weight (%)` },
-        { key: "custom_w", num: true,  mode: "decimal", tip: `Asset ${i + 1}: Weight (%) in your custom portfolio` }
+        { key: "name", num: false, mode: "text", tip: `Asset ${i + 1}: Name or ticker label` },
+        { key: "ret", num: true, mode: "text", tip: `Asset ${i + 1}: Expected annual arithmetic return (%)` },
+        { key: "std", num: true, mode: "decimal", tip: `Asset ${i + 1}: Expected annualized standard deviation / volatility (%)` },
+        { key: "min_w", num: true, mode: "text", tip: `Asset ${i + 1}: Minimum allowed portfolio weight (%)` },
+        { key: "max_w", num: true, mode: "decimal", tip: `Asset ${i + 1}: Maximum allowed portfolio weight (%)` },
+        { key: "custom_w", num: true, mode: "decimal", tip: `Asset ${i + 1}: Weight (%) in your custom portfolio` }
       ];
 
       const rowRefs = { tr };
@@ -1845,7 +2267,7 @@
       parts.push(`<text x="${epx.toFixed(1)}" y="${epy.toFixed(1)}" font-size="11.5" font-weight="700" fill="#111827">Efficient Frontier</text>`);
     }
 
-// Individual Assets
+    // Individual Assets
     for (let i = 0; i < inp.n; i++) {
       const px = sx(assetStds[i]);
       const py = sy(assetRets[i]);
@@ -1946,9 +2368,9 @@
     bar.innerHTML = `
       <div><strong>${escapeHtml(label)}</strong></div>
       <div>
-        Return: <strong>${fmt(stats.ret * 100)}%</strong>  | 
-        CAGR: <strong>${fmt(stats.cagr * 100)}%</strong>  | 
-        Std: <strong>${fmt(stats.std * 100)}%</strong>  | 
+        Return: <strong>${fmt(stats.ret * 100)}%</strong> |
+        CAGR: <strong>${fmt(stats.cagr * 100)}%</strong> |
+        Std: <strong>${fmt(stats.std * 100)}%</strong> |
         Sharpe: <strong>${fmt(stats.sharpe, 3)}</strong>
       </div>
       ${weightsHtml}
@@ -2131,8 +2553,8 @@
       <div class="pr-header">
         <h1 class="pr-title">MPT Portfolio Report — ${escapeHtml(inp.scenarioName)}</h1>
         <p class="pr-meta">
-          Generated: ${dateStr}  |  Assets: ${inp.n}  | 
-          Risk-Free Rate: ${fmt(inp.rf * 100)} %  |  Short Selling: ${shortStr}
+          Generated: ${dateStr} | Assets: ${inp.n} |
+          Risk-Free Rate: ${fmt(inp.rf * 100)} % | Short Selling: ${shortStr}
         </p>
       </div>
       <div class="pr-chart">${buildChartSVG(res, false)}</div>
@@ -2289,6 +2711,23 @@
   // --- Initialization ---
   buildInputTables();
 
+  // Restore saved custom proxy if any
+  try {
+    const savedProxy = localStorage.getItem(PROXY_STORAGE_KEY);
+    if (savedProxy) document.getElementById("customProxyInput").value = savedProxy;
+  } catch (_) {}
+
+  document.getElementById("customProxyInput").addEventListener("input", (e) => {
+    try {
+      localStorage.setItem(PROXY_STORAGE_KEY, e.target.value.trim());
+    } catch (_) {}
+  });
+
+  document.getElementById("btnFetchTickers").addEventListener("click", handleFetchTickers);
+  document.getElementById("tickerInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") handleFetchTickers();
+  });
+
   document.getElementById("numAssets").addEventListener("change", () => {
     updateActiveRows();
     persistLocalState();
@@ -2315,6 +2754,7 @@
 
   document.getElementById("btnReset").addEventListener("click", () => {
     applyFormState(DEFAULT_STATE);
+    setFetchStatus("", "");
     calculateAndRender();
   });
 
