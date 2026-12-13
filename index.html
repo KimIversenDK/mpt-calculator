@@ -135,6 +135,15 @@
       border-radius: 6px;
     }
 
+    .btn-danger-soft {
+      background: #fff;
+      color: #b42318;
+      border-color: #f3c4c4;
+    }
+    .btn-danger-soft:hover {
+      background: #fdecec;
+    }
+
     /* --- Help Badges & Floating Tooltip --- */
     .help-badge {
       display: inline-flex;
@@ -280,6 +289,132 @@
       padding: 1px 4px;
       border-radius: 4px;
       font-size: 0.75rem;
+    }
+
+    /* --- Saved Custom ETFs Quick-Add & Manager --- */
+    .saved-etf-bar {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .saved-etf-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-right: 2px;
+    }
+
+    .etf-quick-btn {
+      padding: 3px 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      min-height: 25px;
+      border-radius: 999px;
+      background: #e8f1fa;
+      color: var(--navy);
+      border: 1px solid #bfd7ee;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .etf-quick-btn:hover {
+      background: #d5e6f7;
+    }
+
+    .etf-manager {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .etf-manager summary {
+      cursor: pointer;
+      user-select: none;
+      color: var(--navy);
+      font-weight: 600;
+    }
+
+    .etf-manager-body {
+      margin-top: 8px;
+      padding: 9px 10px;
+      background: #f8fbff;
+      border: 1px solid #d5e4f3;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .etf-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .etf-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 7px;
+      background: #fff;
+      border: 1px solid #dce5f0;
+      border-radius: 6px;
+    }
+
+    .etf-item-info {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .etf-item-name {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 700;
+      color: var(--navy);
+      font-size: 0.78rem;
+    }
+
+    .etf-item-tickers {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: var(--muted);
+      font-size: 0.72rem;
+      word-break: break-word;
+    }
+
+    .etf-item-actions {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .etf-item-actions button {
+      padding: 2px 7px;
+      font-size: 0.72rem;
+      min-height: 24px;
+      border-radius: 5px;
+    }
+
+    .etf-form-grid {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 6px;
+    }
+
+    .etf-form-grid input[type="text"] {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      min-height: 31px;
+      padding: 4px 7px;
+      text-transform: uppercase;
+    }
+
+    .etf-form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
     }
 
     .fetch-status {
@@ -969,12 +1104,12 @@
         <h2 class="card-title">
           <span>
             Auto-Fill from Yahoo Finance
-            <button type="button" class="help-badge" data-help="Enter 2 to 6 tickers or custom ETF baskets separated by commas. Build a monthly-rebalanced equal-weight mini-ETF using NAME=(A+B+C), e.g. DEF.KHI=(GD+LMT+NOC+LHX). For custom weights inside a basket, use colons: DEF=(GD:30+LMT:30+NOC:20+LHX:20). Bounds reset to 0–100% and Custom % to equal-weight automatically.">?</button>
+            <button type="button" class="help-badge" data-help="Enter 2 to 6 tickers or saved custom ETFs separated by commas (e.g. DEF.KHI, HEALTH.KHI, TECH.KHI, GOLD.KHI). Click any saved ETF pill below to insert it, or build one on the fly using NAME=(A+B+C). Bounds reset to 0–100% and Custom % to equal-weight automatically.">?</button>
           </span>
           <span class="card-subtitle">Monthly total return</span>
         </h2>
         <div class="fetch-row">
-          <input type="text" id="tickerInput" placeholder="e.g. QQQ, XLV, GC=F, AQMIX, DEF.KHI=(GD+LMT+NOC+LHX)" autocomplete="off" spellcheck="false" title="Enter 2 to 6 Yahoo Finance tickers or custom ETF baskets separated by commas">
+          <input type="text" id="tickerInput" placeholder="e.g. DEF.KHI, HEALTH.KHI, TECH.KHI, GOLD.KHI, AQMIX" autocomplete="off" spellcheck="false" title="Enter 2 to 6 Yahoo Finance tickers or saved custom ETFs separated by commas">
           <button type="button" class="btn-accent" id="btnFetchTickers" style="white-space:nowrap;">Fetch &amp; Calculate</button>
         </div>
         <div class="fetch-options">
@@ -990,8 +1125,28 @@
           </div>
           <span>US &amp; intl. tickers (e.g. BA.L, ASML.AS)</span>
         </div>
+
+        <!-- Quick-insert Saved Custom ETFs -->
+        <div class="saved-etf-bar" id="savedEtfBar"></div>
+
+        <!-- Manage Saved Custom ETFs -->
+        <details class="etf-manager" id="etfManagerDetails">
+          <summary>Manage Saved Custom ETFs</summary>
+          <div class="etf-manager-body">
+            <div class="etf-list" id="savedEtfList"></div>
+            <div class="etf-form-grid">
+              <input type="text" id="etfFormName" placeholder="Name (e.g. DEF.KHI)" autocomplete="off" spellcheck="false">
+              <input type="text" id="etfFormTickers" placeholder="Tickers (e.g. LMT, GD, NOC, LHX, BA.L)" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="etf-form-actions">
+              <button type="button" class="btn-accent btn-small" id="btnSaveCustomEtf">Save / Update ETF</button>
+              <button type="button" class="btn-secondary btn-small" id="btnResetCustomEtfs" title="Restore the 6 default .KHI custom ETFs">Reset Default ETFs</button>
+            </div>
+          </div>
+        </details>
+
         <div class="fetch-hint">
-          Custom mini-ETF: <code>DEF.KHI=(GD+LMT+NOC+LHX)</code> (equal-weighted) or <code>DEF=(GD:40+LMT:60)</code>
+          Inline mini-ETF also supported: <code>MYETF=(A+B+C)</code> or <code>MYETF=(A:40+B:60)</code>
         </div>
         <div id="fetchStatus" class="fetch-status"></div>
         <details class="advanced-proxy">
@@ -1203,7 +1358,17 @@
   const STORAGE_KEY = "mpt_efficient_frontier_state_en_v1";
   const HISTORY_STORAGE_KEY = "mpt_efficient_frontier_history_v1";
   const PROXY_STORAGE_KEY = "mpt_custom_cors_proxy_v1";
+  const CUSTOM_ETFS_STORAGE_KEY = "mpt_saved_custom_etfs_v1";
   const PERF_START_VALUE = 10000;
+
+  const DEFAULT_CUSTOM_ETFS = {
+    "DEF.KHI": "LMT, GD, NOC, LHX, BA.L",
+    "HEALTH.KHI": "VEEV, HCA, UNH",
+    "TECH.KHI": "MSFT, AMZN, GOOGL, META, NVDA, ASML, TSM",
+    "CYBER.KHI": "PANW, FTNT, PLTR",
+    "GOLD.KHI": "FNV, WPM, RGLD, AEM",
+    "MIXED.KHI": "ICE, WM, UNP"
+  };
 
   const ASSET_LINE_COLORS = [
     "#2ca02c", // Green
@@ -1213,8 +1378,8 @@
     "#b58900", // Warm Gold
     "#8c564b"  // Brown
   ];
-  const TANGENCY_LINE_COLOR = "#d62728"; // Red (matches Efficient Frontier dot)
-  const CUSTOM_LINE_COLOR = "#0072bd";   // Blue (matches Efficient Frontier diamond)
+  const TANGENCY_LINE_COLOR = "#d62728";
+  const CUSTOM_LINE_COLOR = "#0072bd";
 
   const DEFAULT_STATE = {
     scenario_name: "Equal-Weight Baseline",
@@ -1241,8 +1406,9 @@
   };
 
   let lastResults = null;
-  let lastHistory = null; // { months: string[], labels: string[], returns: number[][] }
-  let perfVisibility = {}; // key -> boolean (default true)
+  let lastHistory = null;
+  let savedCustomEtfs = { ...DEFAULT_CUSTOM_ETFS };
+  let perfVisibility = {};
   let perfLogScale = true;
   let perfHoverIdx = null;
   let currentPerfSeries = [];
@@ -1385,6 +1551,145 @@
     const rem = Math.round((100 - baseW * n) * 10) / 10;
     ws[n - 1] = Math.round((ws[n - 1] + rem) * 10) / 10;
     return ws;
+  }
+
+  // --- Saved Custom ETFs Storage & UI ---
+  function loadSavedCustomEtfs() {
+    try {
+      const raw = localStorage.getItem(CUSTOM_ETFS_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          savedCustomEtfs = parsed;
+          return;
+        }
+      }
+    } catch (_) {}
+    savedCustomEtfs = { ...DEFAULT_CUSTOM_ETFS };
+  }
+
+  function persistSavedCustomEtfs() {
+    try {
+      localStorage.setItem(CUSTOM_ETFS_STORAGE_KEY, JSON.stringify(savedCustomEtfs));
+    } catch (_) {}
+  }
+
+  function insertEtfIntoTickerInput(name) {
+    const input = document.getElementById("tickerInput");
+    const current = input.value.trim();
+    if (!current) {
+      input.value = name;
+      input.focus();
+      return;
+    }
+    const existingTokens = current.split(/[,;]+/).map(t => t.trim().toUpperCase()).filter(Boolean);
+    if (existingTokens.includes(name)) {
+      input.focus();
+      return;
+    }
+    input.value = current.replace(/[,\s]+$/, "") + ", " + name;
+    input.focus();
+  }
+
+  function renderSavedCustomEtfsUI() {
+    const bar = document.getElementById("savedEtfBar");
+    const listEl = document.getElementById("savedEtfList");
+    const keys = Object.keys(savedCustomEtfs);
+
+    bar.innerHTML = "";
+    if (keys.length > 0) {
+      const lbl = document.createElement("span");
+      lbl.className = "saved-etf-label";
+      lbl.textContent = "Saved ETFs:";
+      bar.appendChild(lbl);
+
+      for (const name of keys) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "etf-quick-btn";
+        btn.textContent = name;
+        btn.title = `Click to add ${name} (${savedCustomEtfs[name]}) to the ticker box`;
+        btn.addEventListener("click", () => insertEtfIntoTickerInput(name));
+        bar.appendChild(btn);
+      }
+    }
+
+    listEl.innerHTML = "";
+    if (keys.length === 0) {
+      listEl.innerHTML = `<div style="font-size:0.76rem; color:#5a6778;">No saved custom ETFs. Add one below or click Reset Default ETFs.</div>`;
+      return;
+    }
+
+    for (const name of keys) {
+      const row = document.createElement("div");
+      row.className = "etf-item";
+
+      const info = document.createElement("div");
+      info.className = "etf-item-info";
+      info.innerHTML = `<div class="etf-item-name">${escapeHtml(name)}</div><div class="etf-item-tickers">${escapeHtml(savedCustomEtfs[name])}</div>`;
+
+      const actions = document.createElement("div");
+      actions.className = "etf-item-actions";
+
+      const btnEdit = document.createElement("button");
+      btnEdit.type = "button";
+      btnEdit.className = "btn-secondary";
+      btnEdit.textContent = "Edit";
+      btnEdit.addEventListener("click", () => {
+        document.getElementById("etfFormName").value = name;
+        document.getElementById("etfFormTickers").value = savedCustomEtfs[name];
+        document.getElementById("etfFormTickers").focus();
+      });
+
+      const btnDel = document.createElement("button");
+      btnDel.type = "button";
+      btnDel.className = "btn-danger-soft";
+      btnDel.textContent = "×";
+      btnDel.title = `Delete ${name}`;
+      btnDel.addEventListener("click", () => {
+        delete savedCustomEtfs[name];
+        persistSavedCustomEtfs();
+        renderSavedCustomEtfsUI();
+      });
+
+      actions.appendChild(btnEdit);
+      actions.appendChild(btnDel);
+      row.appendChild(info);
+      row.appendChild(actions);
+      listEl.appendChild(row);
+    }
+  }
+
+  function handleSaveCustomEtf() {
+    const nameRaw = document.getElementById("etfFormName").value.trim().toUpperCase();
+    const tickersRaw = document.getElementById("etfFormTickers").value.trim().toUpperCase();
+
+    if (!/^[A-Z0-9._-]+$/.test(nameRaw)) {
+      setFetchStatus("err", "Custom ETF name may only contain letters, numbers, dots, underscores, or hyphens (e.g. DEF.KHI).");
+      return;
+    }
+
+    const parts = tickersRaw.split(/[+,;\s]+/).map(p => p.trim()).filter(Boolean);
+    if (parts.length < 2) {
+      setFetchStatus("err", `Custom ETF '${nameRaw}' must contain at least 2 tickers (e.g. LMT, GD, NOC).`);
+      return;
+    }
+
+    // Validate syntax via parseBasketComponents
+    try {
+      parseBasketComponents(nameRaw, parts.join("+"));
+    } catch (err) {
+      setFetchStatus("err", err.message);
+      return;
+    }
+
+    savedCustomEtfs[nameRaw] = parts.join(", ");
+    persistSavedCustomEtfs();
+    renderSavedCustomEtfsUI();
+
+    document.getElementById("etfFormName").value = "";
+    document.getElementById("etfFormTickers").value = "";
+    setFetchStatus("ok", `Saved custom ETF '${nameRaw}' (${savedCustomEtfs[nameRaw]}). Click its pill or type '${nameRaw}' in the ticker box to use it.`);
   }
 
   // --- Linear Algebra (Gaussian elimination + Jacobi eigenvalues) ---
@@ -1647,18 +1952,15 @@
       return { weights: w, ret, cagr, volDrag, rebalBonus, std, sharpe };
     }
 
-    // 1. GMVP
     const wGmvp = solveBoxQP(cov, mu, minW, maxW, null);
     if (!wGmvp) throw new Error("Unable to find a Minimum Variance Portfolio within the specified bounds.");
     const gmvp = portStats(wGmvp);
 
-    // 2. Feasible return range
     const minRetSol = solveLinearBox(mu, minW, maxW, false);
     const maxRetSol = solveLinearBox(mu, minW, maxW, true);
     const rMinFeas = minRetSol.ret;
     const rMaxFeas = maxRetSol.ret;
 
-    // 3. Tangency Portfolio (Max Sharpe)
     let bestTan = null;
     function considerTan(w) {
       if (!w) return;
@@ -1756,7 +2058,6 @@
     if (!bestTan) throw new Error("Unable to find an optimal Tangency Portfolio.");
     const tangency = bestTan;
 
-    // 4. Efficient Frontier (upper + lower branch)
     let rPlotMin = rMinFeas;
     let rPlotMax = rMaxFeas;
     if (allowShort) {
@@ -1778,7 +2079,6 @@
     const efUpper = traceBranch(gmvp.ret, rPlotMax, 68);
     const efLower = traceBranch(gmvp.ret, rPlotMin, 30);
 
-    // 5. Custom Portfolio
     let custom = null;
     if (inp.showCustom) {
       custom = portStats(inp.customWs);
@@ -1790,6 +2090,49 @@
   }
 
   // --- Custom Synthetic ETF / Basket Parser & Builder ---
+  function parseBasketComponents(label, innerStr) {
+    const parts = String(innerStr || "")
+      .split(/[+,;\s]+/)
+      .map(p => p.trim().toUpperCase())
+      .filter(Boolean);
+
+    if (parts.length < 2) {
+      throw new Error(`Custom ETF '${label}' must contain at least 2 tickers (e.g. ${label}=(GD+LMT+NOC+LHX)).`);
+    }
+
+    const components = [];
+    let hasAnyWeight = false;
+    for (const p of parts) {
+      const wMatch = p.match(/^([^:]+):([0-9]+(?:[.,][0-9]+)?)%?$/);
+      if (wMatch) {
+        const sym = wMatch[1].trim();
+        const wVal = parseNum(wMatch[2]);
+        if (!sym || Number.isNaN(wVal) || wVal <= 0) {
+          throw new Error(`Invalid component weight '${p}' inside '${label}'.`);
+        }
+        hasAnyWeight = true;
+        components.push({ ticker: sym, rawWeight: wVal });
+      } else {
+        components.push({ ticker: p, rawWeight: null });
+      }
+    }
+
+    if (hasAnyWeight && components.some(c => c.rawWeight === null)) {
+      throw new Error(`In custom ETF '${label}', either specify weights for all tickers (e.g. GD:50+LMT:50) or omit weights for equal-weighting.`);
+    }
+
+    const totalW = hasAnyWeight
+      ? components.reduce((acc, c) => acc + c.rawWeight, 0)
+      : components.length;
+
+    const normalized = components.map(c => ({
+      ticker: c.ticker,
+      weight: (hasAnyWeight ? c.rawWeight : 1) / totalW
+    }));
+
+    return { components: normalized, customWeighted: hasAnyWeight };
+  }
+
   function parseTickerEntries(raw) {
     const cleaned = String(raw || "").trim();
     if (!cleaned) return [];
@@ -1847,48 +2190,11 @@
       if (namedMatch || anonMatch) {
         const label = namedMatch ? namedMatch[1].trim().toUpperCase() : `ETF${autoBasketIdx++}`;
         const inner = (namedMatch ? namedMatch[2] : anonMatch[1]).trim();
-        const parts = inner
-          .split(/[+,;\s]+/)
-          .map(p => p.trim().toUpperCase())
-          .filter(Boolean);
-
-        if (parts.length < 2) {
-          throw new Error(`Custom ETF '${label}' must contain at least 2 tickers (e.g. ${label}=(GD+LMT+NOC+LHX)).`);
-        }
-
-        const components = [];
-        let hasAnyWeight = false;
-        for (const p of parts) {
-          const wMatch = p.match(/^([^:]+):([0-9]+(?:[.,][0-9]+)?)%?$/);
-          if (wMatch) {
-            const sym = wMatch[1].trim();
-            const wVal = parseNum(wMatch[2]);
-            if (!sym || Number.isNaN(wVal) || wVal <= 0) {
-              throw new Error(`Invalid component weight '${p}' inside '${label}'.`);
-            }
-            hasAnyWeight = true;
-            components.push({ ticker: sym, rawWeight: wVal });
-          } else {
-            components.push({ ticker: p, rawWeight: null });
-          }
-        }
-
-        if (hasAnyWeight && components.some(c => c.rawWeight === null)) {
-          throw new Error(`In custom ETF '${label}', either specify weights for all tickers (e.g. GD:50+LMT:50) or omit weights for equal-weighting.`);
-        }
-
-        const totalW = hasAnyWeight
-          ? components.reduce((acc, c) => acc + c.rawWeight, 0)
-          : components.length;
-
-        const normalized = components.map(c => ({
-          ticker: c.ticker,
-          weight: (hasAnyWeight ? c.rawWeight : 1) / totalW
-        }));
+        const parsed = parseBasketComponents(label, inner);
 
         if (!seenLabels.has(label)) {
           seenLabels.add(label);
-          entries.push({ type: "basket", label, components: normalized, customWeighted: hasAnyWeight });
+          entries.push({ type: "basket", label, components: parsed.components, customWeighted: parsed.customWeighted });
         }
       } else {
         if (tok.includes("(") || tok.includes(")")) {
@@ -1897,7 +2203,12 @@
         const sym = tok.toUpperCase();
         if (!seenLabels.has(sym)) {
           seenLabels.add(sym);
-          entries.push({ type: "single", label: sym, ticker: sym });
+          if (Object.prototype.hasOwnProperty.call(savedCustomEtfs, sym)) {
+            const parsed = parseBasketComponents(sym, savedCustomEtfs[sym]);
+            entries.push({ type: "basket", label: sym, components: parsed.components, customWeighted: parsed.customWeighted });
+          } else {
+            entries.push({ type: "single", label: sym, ticker: sym });
+          }
         }
       }
     }
@@ -1999,7 +2310,7 @@
 
   async function fetchYahooMonthlySeries(ticker, range) {
     const nowSec = Math.floor(Date.now() / 1000);
-    let period1 = 0; // 1970-01-01 (forces true 1mo granularity instead of Yahoo's 3mo downgrade on range=max)
+    let period1 = 0;
     if (range === "20y") period1 = nowSec - Math.floor(20 * 365.25 * 86400);
     else if (range === "10y") period1 = nowSec - Math.floor(10 * 365.25 * 86400);
     else if (range === "5y") period1 = nowSec - Math.floor(5 * 365.25 * 86400);
@@ -2176,7 +2487,7 @@
     if (entries.length < 2 || entries.length > MAX_ASSETS) {
       setFetchStatus(
         "err",
-        `Please enter between 2 and ${MAX_ASSETS} unique assets/baskets separated by commas (e.g. QQQ, XLV, GC=F, AQMIX, DEF.KHI=(GD+LMT+NOC+LHX)).`
+        `Please enter between 2 and ${MAX_ASSETS} unique assets/baskets separated by commas (e.g. DEF.KHI, HEALTH.KHI, TECH.KHI, GOLD.KHI).`
       );
       return;
     }
@@ -2216,7 +2527,6 @@
       const n = entries.length;
       const labels = entries.map(e => e.label);
 
-      // Save historical return matrix for Performance Over Time chart
       lastHistory = {
         months: stats.commonMonths,
         labels: [...labels],
@@ -2329,7 +2639,6 @@
     const M = hist.months.length - 1;
     const list = [];
 
-    // 1. Individual assets
     for (let i = 0; i < n; i++) {
       const key = `asset_${i}`;
       const values = buildEquityCurveFromReturns(hist.returns[i]);
@@ -2344,7 +2653,6 @@
       });
     }
 
-    // 2. Tangency Portfolio (monthly rebalanced)
     const tanRets = new Array(M);
     for (let t = 0; t < M; t++) {
       let r = 0;
@@ -2362,7 +2670,6 @@
       metrics: computeCurveMetrics(tanVals, hist.months)
     });
 
-    // 3. Custom Portfolio (monthly rebalanced, if enabled)
     if (res.custom) {
       const cusRets = new Array(M);
       for (let t = 0; t < M; t++) {
@@ -2382,7 +2689,6 @@
       });
     }
 
-    // Ensure every series has an explicit boolean visibility (default true)
     for (const s of list) {
       if (perfVisibility[s.key] === undefined) perfVisibility[s.key] = true;
     }
@@ -2407,7 +2713,6 @@
       }
     }
     if (ticks.length < 3) {
-      // Fallback for narrow range in log scale
       return niceTicks(safeMin, safeMax, 5).ticks.filter(v => v > 0);
     }
     return ticks;
@@ -2456,7 +2761,6 @@
 
     const sx = idx => pad.left + (N <= 1 ? 0 : (idx / (N - 1)) * plotW);
 
-    // Build clean X-axis year ticks
     const firstYear = Number(months[0].slice(0, 4));
     const lastYear = Number(months[N - 1].slice(0, 4));
     const yearSpan = Math.max(1, lastYear - firstYear);
@@ -2483,7 +2787,6 @@
     parts.push(`<rect x="0" y="0" width="${W}" height="${H}" fill="#ffffff"/>`);
     parts.push(`<rect x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="#fcfdff" stroke="#c8d1dc" stroke-width="1"/>`);
 
-    // Horizontal grid + Y labels
     for (const yt of yTicks) {
       const py = sy(yt);
       if (py < pad.top - 1 || py > pad.top + plotH + 1) continue;
@@ -2491,23 +2794,19 @@
       parts.push(`<text x="${pad.left - 10}" y="${(py + 4).toFixed(1)}" text-anchor="end" font-size="11.5" fill="#3a4554">${escapeHtml(fmtDollarAxis(yt))}</text>`);
     }
 
-    // Vertical grid + X labels
     for (const xt of xTickIndices) {
       const px = sx(xt.idx);
       parts.push(`<line x1="${px.toFixed(1)}" y1="${pad.top}" x2="${px.toFixed(1)}" y2="${pad.top + plotH}" stroke="#eef2f6" stroke-dasharray="3,3" stroke-width="1"/>`);
       parts.push(`<text x="${px.toFixed(1)}" y="${pad.top + plotH + 19}" text-anchor="middle" font-size="11.5" fill="#3a4554">${xt.label}</text>`);
     }
 
-    // Axis title
     parts.push(`<text x="18" y="${pad.top + plotH / 2}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1c2430" transform="rotate(-90 18 ${pad.top + plotH / 2})">Portfolio Value (${useLog ? "Log" : "Linear"})</text>`);
 
-    // Baseline $10,000 subtle reference line
     const basePy = sy(PERF_START_VALUE);
     if (basePy >= pad.top && basePy <= pad.top + plotH) {
       parts.push(`<line x1="${pad.left}" y1="${basePy.toFixed(1)}" x2="${pad.left + plotW}" y2="${basePy.toFixed(1)}" stroke="#94a3b8" stroke-dasharray="4,4" stroke-width="1"/>`);
     }
 
-    // Series curves (individual assets first, portfolios on top)
     parts.push(`<g clip-path="url(#clip${suffix})">`);
     if (visible.length === 0) {
       parts.push(`<text x="${pad.left + plotW / 2}" y="${pad.top + plotH / 2}" text-anchor="middle" font-size="13" fill="#64748b">All curves are hidden — click a series pill below to show it.</text>`);
@@ -2518,7 +2817,6 @@
       }
     }
 
-    // Print legend inside chart when printing
     if (!interactive && visible.length > 0) {
       const legH = 12 + visible.length * 15;
       const legW = 165;
@@ -2532,7 +2830,6 @@
       });
     }
 
-    // Interactive crosshair group
     if (interactive) {
       parts.push(`<g id="perfCrosshair" style="display:none; pointer-events:none;">`);
       parts.push(`<line id="perfCrossLine" x1="0" y1="${pad.top}" x2="0" y2="${pad.top + plotH}" stroke="#475569" stroke-dasharray="3,3" stroke-width="1.2"/>`);
@@ -2544,20 +2841,12 @@
 
     parts.push(`</g>`);
 
-    // Transparent hover/touch overlay
     if (interactive && visible.length > 0) {
       parts.push(`<rect id="perfOverlay" x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="transparent" style="cursor:crosshair;"/>`);
     }
 
     parts.push(`</svg>`);
-    return {
-      svg: parts.join(""),
-      sx,
-      sy,
-      pad,
-      plotW,
-      W
-    };
+    return { svg: parts.join(""), sx, sy, pad, plotW, W };
   }
 
   function updatePerfReadout(idx) {
@@ -2678,7 +2967,6 @@
     renderPerfSummaryTable(currentPerfSeries);
     updatePerfReadout(perfHoverIdx);
 
-    // Attach hover & touch crosshair interaction
     const overlay = document.getElementById("perfOverlay");
     const svgEl = document.getElementById("perfSvg");
     const crossGroup = document.getElementById("perfCrosshair");
@@ -3607,7 +3895,7 @@
 
     const payload = {
       app: "MPT Efficient Frontier",
-      version: 6,
+      version: 7,
       saved_at: savedAt,
       scenario_name: raw.scenario_name,
       num_assets: raw.num_assets,
@@ -3616,6 +3904,7 @@
       show_custom: raw.show_custom,
       assets: raw.assets,
       corr_matrix: raw.corr_matrix,
+      saved_custom_etfs: savedCustomEtfs,
       history: historyMatchesResults(lastHistory, res) ? lastHistory : null,
       calculated_summary: {
         tangency: packPort(res.tangency),
@@ -3651,6 +3940,11 @@
         if (!data.scenario_name) {
           data.scenario_name = file.name.replace(/\.json$/i, "");
         }
+        if (data.saved_custom_etfs && typeof data.saved_custom_etfs === "object") {
+          savedCustomEtfs = { ...savedCustomEtfs, ...data.saved_custom_etfs };
+          persistSavedCustomEtfs();
+          renderSavedCustomEtfsUI();
+        }
         lastHistory = data.history && Array.isArray(data.history.months) ? data.history : null;
         perfVisibility = {};
         perfHoverIdx = null;
@@ -3678,6 +3972,8 @@
 
   // --- Initialization ---
   buildInputTables();
+  loadSavedCustomEtfs();
+  renderSavedCustomEtfsUI();
 
   try {
     const savedProxy = localStorage.getItem(PROXY_STORAGE_KEY);
@@ -3695,6 +3991,17 @@
     if (e.key === "Enter") handleFetchTickers();
   });
 
+  document.getElementById("btnSaveCustomEtf").addEventListener("click", handleSaveCustomEtf);
+  document.getElementById("etfFormTickers").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") handleSaveCustomEtf();
+  });
+  document.getElementById("btnResetCustomEtfs").addEventListener("click", () => {
+    savedCustomEtfs = { ...DEFAULT_CUSTOM_ETFS };
+    persistSavedCustomEtfs();
+    renderSavedCustomEtfsUI();
+    setFetchStatus("ok", "Restored the 6 default .KHI custom ETFs.");
+  });
+
   document.getElementById("numAssets").addEventListener("change", () => {
     updateActiveRows();
     persistLocalState();
@@ -3710,7 +4017,6 @@
     calculateAndRender();
   });
 
-  // Performance Over Time controls
   document.getElementById("perfLogScale").addEventListener("change", (e) => {
     perfLogScale = e.target.checked;
     renderPerformanceSection();
