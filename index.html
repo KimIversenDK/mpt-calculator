@@ -161,7 +161,7 @@
     .floating-tooltip {
       position: fixed;
       z-index: 1000;
-      max-width: 300px;
+      max-width: 320px;
       background: #152940;
       color: #ffffff;
       font-size: 0.81rem;
@@ -245,7 +245,7 @@
     .fetch-row input[type="text"] {
       flex: 1 1 auto;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 14px;
+      font-size: 13.5px;
       text-transform: uppercase;
     }
 
@@ -256,8 +256,23 @@
       justify-content: space-between;
       gap: 8px;
       margin-top: 8px;
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       color: var(--muted);
+    }
+
+    .fetch-hint {
+      margin-top: 6px;
+      font-size: 0.77rem;
+      color: var(--muted);
+      line-height: 1.38;
+    }
+
+    .fetch-hint code {
+      background: #e8f1fa;
+      color: var(--navy);
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-size: 0.75rem;
     }
 
     .fetch-status {
@@ -782,12 +797,12 @@
         <h2 class="card-title">
           <span>
             Auto-Fill from Yahoo Finance
-            <button type="button" class="help-badge" data-help="Enter 2 to 6 Yahoo Finance tickers separated by commas (e.g. QQQ, LMT, UNH, GLD, DBMF, BA.L). Fetches monthly dividend-adjusted prices over the common history, calculates annualized arithmetic return, standard deviation, and pairwise correlations, resets bounds to 0–100% with equal-weighted Custom %, and plots the Efficient Frontier automatically.">?</button>
+            <button type="button" class="help-badge" data-help="Enter 2 to 6 tickers or custom ETF baskets separated by commas. Build a monthly-rebalanced equal-weight mini-ETF using NAME=(A+B+C), e.g. DEF.KHI=(GD+LMT+NOC+LHX). For custom weights inside a basket, use colons: DEF=(GD:30+LMT:30+NOC:20+LHX:20). Bounds reset to 0–100% and Custom % to equal-weight automatically.">?</button>
           </span>
           <span class="card-subtitle">Monthly total return</span>
         </h2>
         <div class="fetch-row">
-          <input type="text" id="tickerInput" placeholder="e.g. QQQ, LMT, UNH, GLD, DBMF, BA.L" autocomplete="off" spellcheck="false" title="Enter 2 to 6 Yahoo Finance tickers separated by commas">
+          <input type="text" id="tickerInput" placeholder="e.g. QQQ, XLV, GC=F, AQMIX, DEF.KHI=(GD+LMT+NOC+LHX)" autocomplete="off" spellcheck="false" title="Enter 2 to 6 Yahoo Finance tickers or custom ETF baskets separated by commas">
           <button type="button" class="btn-accent" id="btnFetchTickers" style="white-space:nowrap;">Fetch &amp; Calculate</button>
         </div>
         <div class="fetch-options">
@@ -801,7 +816,10 @@
               <option value="3y">3 years</option>
             </select>
           </div>
-          <span>Supports US &amp; intl. tickers (e.g. BA.L, ASML.AS)</span>
+          <span>US &amp; intl. tickers (e.g. BA.L, ASML.AS)</span>
+        </div>
+        <div class="fetch-hint">
+          Custom mini-ETF: <code>DEF.KHI=(GD+LMT+NOC+LHX)</code> (equal-weighted) or <code>DEF=(GD:40+LMT:60)</code>
         </div>
         <div id="fetchStatus" class="fetch-status"></div>
         <details class="advanced-proxy">
@@ -1529,6 +1547,167 @@
     return { inputs: inp, tangency, gmvp, custom, efUpper, efLower };
   }
 
+  // --- Custom Synthetic ETF / Basket Parser & Builder ---
+  function parseTickerEntries(raw) {
+    const cleaned = String(raw || "").trim();
+    if (!cleaned) return [];
+
+    let hasTopCommaOrSemi = false;
+    let depth = 0;
+    for (let i = 0; i < cleaned.length; i++) {
+      const ch = cleaned[i];
+      if (ch === "(") depth++;
+      else if (ch === ")") depth = Math.max(0, depth - 1);
+      else if (depth === 0 && (ch === "," || ch === ";")) {
+        hasTopCommaOrSemi = true;
+        break;
+      }
+    }
+
+    const prepped = hasTopCommaOrSemi
+      ? cleaned
+      : cleaned.replace(/\s*=\s*\(/g, "=(");
+
+    const rawTokens = [];
+    let cur = "";
+    depth = 0;
+    for (let i = 0; i < prepped.length; i++) {
+      const ch = prepped[i];
+      if (ch === "(") {
+        depth++;
+        cur += ch;
+      } else if (ch === ")") {
+        depth = Math.max(0, depth - 1);
+        cur += ch;
+      } else if (
+        depth === 0 &&
+        (ch === "," || ch === ";" || (!hasTopCommaOrSemi && /\s/.test(ch)))
+      ) {
+        if (cur.trim()) rawTokens.push(cur.trim());
+        cur = "";
+      } else {
+        cur += ch;
+      }
+    }
+    if (cur.trim()) rawTokens.push(cur.trim());
+    if (depth !== 0) {
+      throw new Error("Unclosed parenthesis '(' in ticker list. Example: DEF.KHI=(GD+LMT+NOC+LHX)");
+    }
+
+    const entries = [];
+    const seenLabels = new Set();
+    let autoBasketIdx = 1;
+
+    for (const tok of rawTokens) {
+      const namedMatch = tok.match(/^([A-Za-z0-9._-]+)\s*=\s*\(([^()]+)\)$/);
+      const anonMatch = !namedMatch ? tok.match(/^\(([^()]+)\)$/) : null;
+
+      if (namedMatch || anonMatch) {
+        const label = namedMatch ? namedMatch[1].trim().toUpperCase() : `ETF${autoBasketIdx++}`;
+        const inner = (namedMatch ? namedMatch[2] : anonMatch[1]).trim();
+        const parts = inner
+          .split(/[+,;\s]+/)
+          .map(p => p.trim().toUpperCase())
+          .filter(Boolean);
+
+        if (parts.length < 2) {
+          throw new Error(`Custom ETF '${label}' must contain at least 2 tickers (e.g. ${label}=(GD+LMT+NOC+LHX)).`);
+        }
+
+        const components = [];
+        let hasAnyWeight = false;
+        for (const p of parts) {
+          const wMatch = p.match(/^([^:]+):([0-9]+(?:[.,][0-9]+)?)%?$/);
+          if (wMatch) {
+            const sym = wMatch[1].trim();
+            const wVal = parseNum(wMatch[2]);
+            if (!sym || Number.isNaN(wVal) || wVal <= 0) {
+              throw new Error(`Invalid component weight '${p}' inside '${label}'.`);
+            }
+            hasAnyWeight = true;
+            components.push({ ticker: sym, rawWeight: wVal });
+          } else {
+            components.push({ ticker: p, rawWeight: null });
+          }
+        }
+
+        if (hasAnyWeight && components.some(c => c.rawWeight === null)) {
+          throw new Error(`In custom ETF '${label}', either specify weights for all tickers (e.g. GD:50+LMT:50) or omit weights for equal-weighting.`);
+        }
+
+        const totalW = hasAnyWeight
+          ? components.reduce((acc, c) => acc + c.rawWeight, 0)
+          : components.length;
+
+        const normalized = components.map(c => ({
+          ticker: c.ticker,
+          weight: (hasAnyWeight ? c.rawWeight : 1) / totalW
+        }));
+
+        if (!seenLabels.has(label)) {
+          seenLabels.add(label);
+          entries.push({ type: "basket", label, components: normalized, customWeighted: hasAnyWeight });
+        }
+      } else {
+        if (tok.includes("(") || tok.includes(")")) {
+          throw new Error(`Invalid custom ETF syntax: '${tok}'. Use NAME=(TICKER1+TICKER2+...).`);
+        }
+        const sym = tok.toUpperCase();
+        if (!seenLabels.has(sym)) {
+          seenLabels.add(sym);
+          entries.push({ type: "single", label: sym, ticker: sym });
+        }
+      }
+    }
+
+    return entries;
+  }
+
+  function buildSyntheticBasketSeries(entry, seriesByTicker) {
+    const comps = entry.components;
+    const compMaps = comps.map(c => seriesByTicker.get(c.ticker).byMonth);
+    const firstKeys = Array.from(compMaps[0].keys());
+    const commonMonths = firstKeys
+      .filter(ym => compMaps.every(m => m.has(ym)))
+      .sort();
+
+    if (commonMonths.length < 7) {
+      throw new Error(
+        `Custom ETF '${entry.label}' (${comps.map(c => c.ticker).join("+")}) has only ${commonMonths.length} overlapping months. At least 7 are required.`
+      );
+    }
+
+    const byMonth = new Map();
+    let price = 100.0;
+    byMonth.set(commonMonths[0], price);
+
+    for (let t = 0; t < commonMonths.length - 1; t++) {
+      const m0 = commonMonths[t];
+      const m1 = commonMonths[t + 1];
+      let basketRet = 0;
+      for (let k = 0; k < comps.length; k++) {
+        const p0 = compMaps[k].get(m0);
+        const p1 = compMaps[k].get(m1);
+        basketRet += comps[k].weight * ((p1 - p0) / p0);
+      }
+      price = price * (1 + basketRet);
+      if (!Number.isFinite(price) || price <= 0) {
+        throw new Error(`Synthetic price calculation failed for custom ETF '${entry.label}'.`);
+      }
+      byMonth.set(m1, price);
+    }
+
+    return {
+      ticker: entry.label,
+      byMonth,
+      usedAdj: true,
+      isBasket: true,
+      basketDesc: comps.map(c =>
+        entry.customWeighted ? `${c.ticker}:${Math.round(c.weight * 100)}%` : c.ticker
+      ).join("+")
+    };
+  }
+
   // --- Yahoo Finance Fetcher (CORS Proxy with Automatic Fallback) ---
   function setFetchStatus(kind, msg) {
     const el = document.getElementById("fetchStatus");
@@ -1669,7 +1848,6 @@
       }
     }
 
-    // Detect actual periods per year from date span (12 for monthly, 4 for quarterly fallback)
     const [sy, sm] = commonMonths[0].split("-").map(Number);
     const [ey, em] = commonMonths[commonMonths.length - 1].split("-").map(Number);
     const totalYears = ((ey - sy) * 12 + (em - sm)) / 12;
@@ -1732,43 +1910,66 @@
   async function handleFetchTickers() {
     const raw = document.getElementById("tickerInput").value;
     const range = document.getElementById("fetchRange").value;
-    const tickers = raw
-      .split(/[,;\s]+/)
-      .map(t => t.trim().toUpperCase())
-      .filter(Boolean);
 
-    const uniqueTickers = [];
-    for (const t of tickers) {
-      if (!uniqueTickers.includes(t)) uniqueTickers.push(t);
-    }
-
-    if (uniqueTickers.length < 2 || uniqueTickers.length > MAX_ASSETS) {
-      setFetchStatus("err", `Please enter between 2 and ${MAX_ASSETS} unique tickers separated by commas (e.g. QQQ, LMT, UNH, GLD, DBMF, BA.L).`);
+    let entries;
+    try {
+      entries = parseTickerEntries(raw);
+    } catch (err) {
+      setFetchStatus("err", err.message);
       return;
     }
+
+    if (entries.length < 2 || entries.length > MAX_ASSETS) {
+      setFetchStatus(
+        "err",
+        `Please enter between 2 and ${MAX_ASSETS} unique assets/baskets separated by commas (e.g. QQQ, XLV, GC=F, AQMIX, DEF.KHI=(GD+LMT+NOC+LHX)).`
+      );
+      return;
+    }
+
+    // Collect all unique underlying Yahoo tickers to fetch once
+    const underlyingSet = new Set();
+    for (const e of entries) {
+      if (e.type === "single") underlyingSet.add(e.ticker);
+      else e.components.forEach(c => underlyingSet.add(c.ticker));
+    }
+    const underlyingTickers = Array.from(underlyingSet);
 
     const btn = document.getElementById("btnFetchTickers");
     btn.disabled = true;
     const origText = btn.textContent;
     btn.textContent = "Fetching...";
-    setFetchStatus("info", `Fetching monthly data for ${uniqueTickers.join(", ")} from Yahoo Finance...`);
+    const basketCount = entries.filter(e => e.type === "basket").length;
+    setFetchStatus(
+      "info",
+      basketCount > 0
+        ? `Fetching ${underlyingTickers.length} underlying tickers (${underlyingTickers.join(", ")}) to build ${entries.length} assets...`
+        : `Fetching monthly data for ${underlyingTickers.join(", ")} from Yahoo Finance...`
+    );
 
     try {
-      const seriesList = await Promise.all(
-        uniqueTickers.map(t => fetchYahooMonthlySeries(t, range))
+      const fetchedList = await Promise.all(
+        underlyingTickers.map(t => fetchYahooMonthlySeries(t, range))
+      );
+      const seriesByTicker = new Map(fetchedList.map(s => [s.ticker, s]));
+
+      const finalSeries = entries.map(e =>
+        e.type === "single"
+          ? seriesByTicker.get(e.ticker)
+          : buildSyntheticBasketSeries(e, seriesByTicker)
       );
 
-      const stats = computeMonthlyStats(seriesList);
-      const n = uniqueTickers.length;
+      const stats = computeMonthlyStats(finalSeries);
+      const n = entries.length;
+      const labels = entries.map(e => e.label);
 
       document.getElementById("numAssets").value = String(n);
-      document.getElementById("scenarioName").value = `${uniqueTickers.join(", ")} (${stats.startYM.slice(0, 4)}-${stats.endYM.slice(0, 4)})`;
+      document.getElementById("scenarioName").value = `${labels.join(", ")} (${stats.startYM.slice(0, 4)}-${stats.endYM.slice(0, 4)})`;
 
       const customWs = computeEqualWeights(n);
 
-      // Populate active tickers and always reset bounds to 0–100% + equal-weighted Custom %
       for (let i = 0; i < n; i++) {
-        assetInputs[i].name.value = uniqueTickers[i];
+        assetInputs[i].name.value = labels[i];
         assetInputs[i].ret.value = stats.annRetsPct[i].toFixed(2);
         assetInputs[i].std.value = Math.max(0.01, stats.annStdsPct[i]).toFixed(2);
         assetInputs[i].min_w.value = "0";
@@ -1776,7 +1977,6 @@
         assetInputs[i].custom_w.value = String(customWs[i]);
       }
 
-      // Clear all unused rows completely so old tickers never linger
       for (let i = n; i < MAX_ASSETS; i++) {
         assetInputs[i].name.value = "";
         assetInputs[i].ret.value = "";
@@ -1786,7 +1986,6 @@
         assetInputs[i].custom_w.value = "0";
       }
 
-      // Populate active correlations and clear unused correlation cells
       for (let i = 0; i < MAX_ASSETS; i++) {
         for (let j = 0; j < MAX_ASSETS; j++) {
           if (i === j) {
@@ -1804,9 +2003,15 @@
       calculateAndRender();
 
       const freqLabel = stats.periodsPerYear === 12 ? "monthly" : (stats.periodsPerYear === 4 ? "quarterly" : "periodic");
+      const basketNotes = finalSeries
+        .filter(s => s.isBasket)
+        .map(s => `${s.ticker}=(${s.basketDesc})`)
+        .join(", ");
+      const basketSuffix = basketNotes ? ` · Custom ETFs: ${basketNotes}` : "";
+
       setFetchStatus(
         "ok",
-        `Loaded ${n} tickers · Common period: ${stats.startYM} to ${stats.endYM} (${stats.months} ${freqLabel} returns, adj. close) · Min/Max: 0–100%, Custom: equal-weighted.`
+        `Loaded ${n} assets · Common period: ${stats.startYM} to ${stats.endYM} (${stats.months} ${freqLabel} returns, adj. close) · Min/Max: 0–100%, Custom: equal-weighted.${basketSuffix}`
       );
     } catch (err) {
       setFetchStatus(
@@ -1990,7 +2195,6 @@
         assetInputs[i][k].disabled = !active;
       }
 
-      // Hide inactive rows & columns in correlation matrix
       corrRowsTr[i].style.display = active ? "" : "none";
       corrColHeaders[i].style.display = active ? "" : "none";
       corrRowHeaders[i].classList.toggle("inactive-label", !active);
@@ -2660,7 +2864,7 @@
 
     const payload = {
       app: "MPT Efficient Frontier",
-      version: 4,
+      version: 5,
       saved_at: savedAt,
       scenario_name: raw.scenario_name,
       num_assets: raw.num_assets,
