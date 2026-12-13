@@ -128,6 +128,13 @@
       background: #f0f4f8;
     }
 
+    .btn-small {
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      min-height: 30px;
+      border-radius: 6px;
+    }
+
     /* --- Help Badges & Floating Tooltip --- */
     .help-badge {
       display: inline-flex;
@@ -185,7 +192,6 @@
       max-width: 1520px;
       margin: 0 auto;
       padding: 14px;
-      padding-bottom: max(20px, env(safe-area-inset-bottom));
       display: grid;
       grid-template-columns: 525px 1fr;
       gap: 14px;
@@ -219,6 +225,7 @@
       font-weight: 700;
       color: var(--navy);
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
@@ -622,11 +629,167 @@
       color: var(--muted);
     }
 
+    /* --- Performance Over Time Section (Full-Width Below Main Grid) --- */
+    .perf-section {
+      max-width: 1520px;
+      margin: 0 auto 14px auto;
+      padding: 0 14px;
+    }
+
+    .perf-empty {
+      padding: 26px 18px;
+      text-align: center;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .perf-readout {
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 7px;
+      background: #f5f8fc;
+      border: 1px solid #dce5f0;
+      font-size: 0.82rem;
+      color: var(--navy);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 16px;
+      min-height: 36px;
+    }
+
+    .perf-readout-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .perf-controls {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #e5eaf1;
+    }
+
+    .perf-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .series-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.81rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      transition: opacity 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+      min-height: 32px;
+    }
+
+    .series-chip:hover {
+      background: #f4f7fb;
+    }
+
+    .series-chip.is-off {
+      opacity: 0.44;
+      background: #f8fafc;
+      text-decoration: line-through;
+    }
+
+    .series-swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .perf-right-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .perf-log-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--navy);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .perf-log-toggle input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--navy);
+      margin: 0;
+    }
+
+    .perf-summary-wrap {
+      margin-top: 12px;
+    }
+
+    table.perf-summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    table.perf-summary-table th,
+    table.perf-summary-table td {
+      padding: 6px 10px;
+      border: 1px solid #dce2ea;
+      text-align: right;
+    }
+
+    table.perf-summary-table th:first-child,
+    table.perf-summary-table td:first-child {
+      text-align: left;
+    }
+
+    table.perf-summary-table thead th {
+      background: #f1f5f9;
+      color: var(--navy);
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+
+    table.perf-summary-table tbody tr.is-portfolio {
+      background: var(--blue-soft);
+      font-weight: 700;
+    }
+
+    table.perf-summary-table tbody tr.is-hidden-row {
+      opacity: 0.45;
+    }
+
     /* --- Disclaimer Box --- */
     .disclaimer-box {
       max-width: 1520px;
       margin: 0 auto 18px auto;
       padding: 0 14px;
+      padding-bottom: max(12px, env(safe-area-inset-bottom));
     }
 
     .disclaimer-inner {
@@ -674,6 +837,11 @@
         color: #1c2430;
       }
 
+      .pr-page-break {
+        page-break-before: always;
+        break-before: page;
+      }
+
       .pr-header {
         border-bottom: 1.8px solid var(--navy);
         padding-bottom: 6px;
@@ -705,6 +873,10 @@
         width: 100%;
         max-height: 86mm;
         height: auto;
+      }
+
+      .pr-chart.pr-perf-chart svg {
+        max-height: 105mm;
       }
 
       .pr-mid-grid {
@@ -971,6 +1143,44 @@
     </section>
   </main>
 
+  <!-- FULL-WIDTH PERFORMANCE OVER TIME SECTION (Below Main Grid) -->
+  <section class="perf-section" id="perfSection">
+    <div class="card">
+      <h2 class="card-title">
+        <span>
+          Historical Performance Over Time
+          <button type="button" class="help-badge" data-help="Shows the historical growth of $10,000 (dividend-adjusted) over the common period from Yahoo Finance for each active ticker, the Tangency Portfolio (monthly rebalanced), and your Custom Portfolio (monthly rebalanced). Click any series pill below to toggle it on/off, or switch between Logarithmic and Linear scale.">?</button>
+        </span>
+        <span class="card-subtitle" id="perfPeriodBadge">Growth of $10,000 · Monthly Rebalanced</span>
+      </h2>
+
+      <div id="perfEmptyState" class="perf-empty">
+        Fetch tickers via <strong>Auto-Fill from Yahoo Finance</strong> above to plot the historical performance over time ($10,000 growth) for each ticker, the Tangency Portfolio, and your Custom Portfolio.
+      </div>
+
+      <div id="perfActiveContent" style="display:none;">
+        <div class="chart-wrapper" id="perfChartContainer"></div>
+        <div class="perf-readout" id="perfReadout"></div>
+
+        <div class="perf-controls">
+          <div class="perf-toggles" id="perfToggles"></div>
+          <div class="perf-right-controls">
+            <label class="perf-log-toggle">
+              <input type="checkbox" id="perfLogScale" checked>
+              <span>Logarithmic scale</span>
+            </label>
+            <button type="button" class="btn-secondary btn-small" id="btnPerfAll">Show All</button>
+            <button type="button" class="btn-secondary btn-small" id="btnPerfPortfolios">Portfolios Only</button>
+          </div>
+        </div>
+
+        <div class="perf-summary-wrap table-scroll">
+          <table class="perf-summary-table" id="perfSummaryTable"></table>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- Disclaimer Footer -->
   <footer class="disclaimer-box">
     <div class="disclaimer-inner">
@@ -991,7 +1201,20 @@
 
   const MAX_ASSETS = 6;
   const STORAGE_KEY = "mpt_efficient_frontier_state_en_v1";
+  const HISTORY_STORAGE_KEY = "mpt_efficient_frontier_history_v1";
   const PROXY_STORAGE_KEY = "mpt_custom_cors_proxy_v1";
+  const PERF_START_VALUE = 10000;
+
+  const ASSET_LINE_COLORS = [
+    "#2ca02c", // Green
+    "#ff7f0e", // Orange
+    "#9467bd", // Purple
+    "#17becf", // Teal
+    "#b58900", // Warm Gold
+    "#8c564b"  // Brown
+  ];
+  const TANGENCY_LINE_COLOR = "#d62728"; // Red (matches Efficient Frontier dot)
+  const CUSTOM_LINE_COLOR = "#0072bd";   // Blue (matches Efficient Frontier diamond)
 
   const DEFAULT_STATE = {
     scenario_name: "Equal-Weight Baseline",
@@ -1018,6 +1241,11 @@
   };
 
   let lastResults = null;
+  let lastHistory = null; // { months: string[], labels: string[], returns: number[][] }
+  let perfVisibility = {}; // key -> boolean (default true)
+  let perfLogScale = true;
+  let perfHoverIdx = null;
+  let currentPerfSeries = [];
 
   // --- Tooltip / Help System (Hover on Desktop + Tap on iPad) ---
   const tooltipEl = document.getElementById("floatingTooltip");
@@ -1104,6 +1332,20 @@
   function fmtBonus(val) {
     if (val === null || val === undefined || !Number.isFinite(val)) return "-";
     return fmtSigned(val * 100, 2) + " %";
+  }
+
+  function fmtDollar(val) {
+    if (!Number.isFinite(val)) return "-";
+    return "$" + Math.round(val).toLocaleString("en-US");
+  }
+
+  function fmtDollarAxis(val) {
+    if (!Number.isFinite(val)) return "";
+    if (val >= 1e6) {
+      const m = val / 1e6;
+      return "$" + (Math.abs(m - Math.round(m)) < 1e-6 ? m.toFixed(0) : m.toFixed(1)) + "M";
+    }
+    return "$" + Math.round(val).toLocaleString("en-US");
   }
 
   function sanitizeFilename(name) {
@@ -1897,6 +2139,8 @@
     }
 
     return {
+      commonMonths,
+      returns,
       startYM: commonMonths[0],
       endYM: commonMonths[commonMonths.length - 1],
       months: M,
@@ -1905,6 +2149,16 @@
       annStdsPct,
       corr
     };
+  }
+
+  function persistHistoryState() {
+    try {
+      if (lastHistory) {
+        localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(lastHistory));
+      } else {
+        localStorage.removeItem(HISTORY_STORAGE_KEY);
+      }
+    } catch (_) {}
   }
 
   async function handleFetchTickers() {
@@ -1927,7 +2181,6 @@
       return;
     }
 
-    // Collect all unique underlying Yahoo tickers to fetch once
     const underlyingSet = new Set();
     for (const e of entries) {
       if (e.type === "single") underlyingSet.add(e.ticker);
@@ -1962,6 +2215,16 @@
       const stats = computeMonthlyStats(finalSeries);
       const n = entries.length;
       const labels = entries.map(e => e.label);
+
+      // Save historical return matrix for Performance Over Time chart
+      lastHistory = {
+        months: stats.commonMonths,
+        labels: [...labels],
+        returns: stats.returns.map(row => row.map(v => Math.round(v * 1e6) / 1e6))
+      };
+      perfVisibility = {};
+      perfHoverIdx = null;
+      persistHistoryState();
 
       document.getElementById("numAssets").value = String(n);
       document.getElementById("scenarioName").value = `${labels.join(", ")} (${stats.startYM.slice(0, 4)}-${stats.endYM.slice(0, 4)})`;
@@ -2021,6 +2284,447 @@
     } finally {
       btn.disabled = false;
       btn.textContent = origText;
+    }
+  }
+
+  // --- Performance Over Time Engine & Chart ---
+  function historyMatchesResults(hist, res) {
+    if (!hist || !res || !Array.isArray(hist.months) || !Array.isArray(hist.returns)) return false;
+    if (hist.months.length < 2) return false;
+    if (hist.returns.length !== res.inputs.n) return false;
+    return hist.returns.every(r => Array.isArray(r) && r.length === hist.months.length - 1);
+  }
+
+  function buildEquityCurveFromReturns(retArr, startVal = PERF_START_VALUE) {
+    const vals = new Array(retArr.length + 1);
+    vals[0] = startVal;
+    for (let t = 0; t < retArr.length; t++) {
+      vals[t + 1] = Math.max(0.01, vals[t] * (1 + retArr[t]));
+    }
+    return vals;
+  }
+
+  function computeCurveMetrics(values, months) {
+    const startVal = values[0];
+    const endVal = values[values.length - 1];
+    const totalRet = (endVal / startVal) - 1;
+
+    const [sy, sm] = months[0].split("-").map(Number);
+    const [ey, em] = months[months.length - 1].split("-").map(Number);
+    const years = Math.max(((ey - sy) * 12 + (em - sm)) / 12, 1 / 12);
+    const cagr = endVal > 0 ? Math.pow(endVal / startVal, 1 / years) - 1 : -1;
+
+    let peak = values[0];
+    let maxDD = 0;
+    for (let i = 1; i < values.length; i++) {
+      if (values[i] > peak) peak = values[i];
+      const dd = (values[i] - peak) / peak;
+      if (dd < maxDD) maxDD = dd;
+    }
+    return { endVal, totalRet, cagr, maxDD };
+  }
+
+  function buildPerformanceSeries(hist, res) {
+    const n = res.inputs.n;
+    const M = hist.months.length - 1;
+    const list = [];
+
+    // 1. Individual assets
+    for (let i = 0; i < n; i++) {
+      const key = `asset_${i}`;
+      const values = buildEquityCurveFromReturns(hist.returns[i]);
+      list.push({
+        key,
+        label: res.inputs.names[i],
+        color: ASSET_LINE_COLORS[i % ASSET_LINE_COLORS.length],
+        isPortfolio: false,
+        strokeWidth: 1.9,
+        values,
+        metrics: computeCurveMetrics(values, hist.months)
+      });
+    }
+
+    // 2. Tangency Portfolio (monthly rebalanced)
+    const tanRets = new Array(M);
+    for (let t = 0; t < M; t++) {
+      let r = 0;
+      for (let i = 0; i < n; i++) r += res.tangency.weights[i] * hist.returns[i][t];
+      tanRets[t] = r;
+    }
+    const tanVals = buildEquityCurveFromReturns(tanRets);
+    list.push({
+      key: "tangency",
+      label: "Tangency Portfolio",
+      color: TANGENCY_LINE_COLOR,
+      isPortfolio: true,
+      strokeWidth: 2.8,
+      values: tanVals,
+      metrics: computeCurveMetrics(tanVals, hist.months)
+    });
+
+    // 3. Custom Portfolio (monthly rebalanced, if enabled)
+    if (res.custom) {
+      const cusRets = new Array(M);
+      for (let t = 0; t < M; t++) {
+        let r = 0;
+        for (let i = 0; i < n; i++) r += res.custom.weights[i] * hist.returns[i][t];
+        cusRets[t] = r;
+      }
+      const cusVals = buildEquityCurveFromReturns(cusRets);
+      list.push({
+        key: "custom",
+        label: "Custom Portfolio",
+        color: CUSTOM_LINE_COLOR,
+        isPortfolio: true,
+        strokeWidth: 2.8,
+        values: cusVals,
+        metrics: computeCurveMetrics(cusVals, hist.months)
+      });
+    }
+
+    // Ensure every series has an explicit boolean visibility (default true)
+    for (const s of list) {
+      if (perfVisibility[s.key] === undefined) perfVisibility[s.key] = true;
+    }
+
+    return list;
+  }
+
+  function buildLogTicks(minVal, maxVal) {
+    const safeMin = Math.max(minVal, 1);
+    const safeMax = Math.max(maxVal, safeMin * 1.1);
+    const minExp = Math.floor(Math.log10(safeMin));
+    const maxExp = Math.ceil(Math.log10(safeMax));
+    const mults = [1, 2, 5];
+    const ticks = [];
+    for (let e = minExp; e <= maxExp; e++) {
+      const base = Math.pow(10, e);
+      for (const m of mults) {
+        const v = m * base;
+        if (v >= safeMin * 0.999 && v <= safeMax * 1.001) {
+          ticks.push(v);
+        }
+      }
+    }
+    if (ticks.length < 3) {
+      // Fallback for narrow range in log scale
+      return niceTicks(safeMin, safeMax, 5).ticks.filter(v => v > 0);
+    }
+    return ticks;
+  }
+
+  function buildPerfChartSVG(months, seriesList, useLog, interactive = true) {
+    const W = 1120, H = 415;
+    const pad = { top: 20, right: 24, bottom: 44, left: 82 };
+    const plotW = W - pad.left - pad.right;
+    const plotH = H - pad.top - pad.bottom;
+
+    const visible = seriesList.filter(s => perfVisibility[s.key] !== false);
+    const N = months.length;
+
+    let minY = Infinity, maxY = -Infinity;
+    for (const s of visible) {
+      for (let t = 0; t < s.values.length; t++) {
+        const v = s.values[t];
+        if (v < minY) minY = v;
+        if (v > maxY) maxY = v;
+      }
+    }
+    if (!Number.isFinite(minY) || !Number.isFinite(maxY)) {
+      minY = PERF_START_VALUE * 0.8;
+      maxY = PERF_START_VALUE * 2.0;
+    }
+
+    let yDomainMin, yDomainMax, yTicks, sy;
+    if (useLog) {
+      const logMinRaw = Math.log10(Math.max(minY, 1));
+      const logMaxRaw = Math.log10(Math.max(maxY, 10));
+      const logSpan = Math.max(logMaxRaw - logMinRaw, 0.15);
+      const loLog = logMinRaw - logSpan * 0.06;
+      const hiLog = logMaxRaw + logSpan * 0.06;
+      yDomainMin = Math.pow(10, loLog);
+      yDomainMax = Math.pow(10, hiLog);
+      yTicks = buildLogTicks(yDomainMin, yDomainMax);
+      sy = v => pad.top + ((hiLog - Math.log10(Math.max(v, 1))) / (hiLog - loLog)) * plotH;
+    } else {
+      const span = Math.max(maxY - minY, 1000);
+      yDomainMin = Math.max(0, minY - span * 0.06);
+      yDomainMax = maxY + span * 0.07;
+      yTicks = niceTicks(yDomainMin, yDomainMax, 6).ticks;
+      sy = v => pad.top + ((yDomainMax - v) / (yDomainMax - yDomainMin)) * plotH;
+    }
+
+    const sx = idx => pad.left + (N <= 1 ? 0 : (idx / (N - 1)) * plotW);
+
+    // Build clean X-axis year ticks
+    const firstYear = Number(months[0].slice(0, 4));
+    const lastYear = Number(months[N - 1].slice(0, 4));
+    const yearSpan = Math.max(1, lastYear - firstYear);
+    let yearStep = 1;
+    if (yearSpan > 28) yearStep = 4;
+    else if (yearSpan > 14) yearStep = 2;
+    else yearStep = 1;
+
+    const xTickIndices = [];
+    const seenYears = new Set();
+    for (let i = 0; i < N; i++) {
+      const y = Number(months[i].slice(0, 4));
+      const m = Number(months[i].slice(5, 7));
+      if (!seenYears.has(y) && (y % yearStep === 0) && (m === 1 || i === 0 || (i > 0 && Number(months[i - 1].slice(0, 4)) < y))) {
+        seenYears.add(y);
+        xTickIndices.push({ idx: i, label: String(y) });
+      }
+    }
+
+    const parts = [];
+    const suffix = interactive ? "PerfScr" : "PerfPrt";
+    parts.push(`<svg id="${interactive ? "perfSvg" : "perfSvgPrt"}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Historical Performance Over Time">`);
+    parts.push(`<defs><clipPath id="clip${suffix}"><rect x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}"/></clipPath></defs>`);
+    parts.push(`<rect x="0" y="0" width="${W}" height="${H}" fill="#ffffff"/>`);
+    parts.push(`<rect x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="#fcfdff" stroke="#c8d1dc" stroke-width="1"/>`);
+
+    // Horizontal grid + Y labels
+    for (const yt of yTicks) {
+      const py = sy(yt);
+      if (py < pad.top - 1 || py > pad.top + plotH + 1) continue;
+      parts.push(`<line x1="${pad.left}" y1="${py.toFixed(1)}" x2="${pad.left + plotW}" y2="${py.toFixed(1)}" stroke="#e3e9f0" stroke-width="1"/>`);
+      parts.push(`<text x="${pad.left - 10}" y="${(py + 4).toFixed(1)}" text-anchor="end" font-size="11.5" fill="#3a4554">${escapeHtml(fmtDollarAxis(yt))}</text>`);
+    }
+
+    // Vertical grid + X labels
+    for (const xt of xTickIndices) {
+      const px = sx(xt.idx);
+      parts.push(`<line x1="${px.toFixed(1)}" y1="${pad.top}" x2="${px.toFixed(1)}" y2="${pad.top + plotH}" stroke="#eef2f6" stroke-dasharray="3,3" stroke-width="1"/>`);
+      parts.push(`<text x="${px.toFixed(1)}" y="${pad.top + plotH + 19}" text-anchor="middle" font-size="11.5" fill="#3a4554">${xt.label}</text>`);
+    }
+
+    // Axis title
+    parts.push(`<text x="18" y="${pad.top + plotH / 2}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1c2430" transform="rotate(-90 18 ${pad.top + plotH / 2})">Portfolio Value (${useLog ? "Log" : "Linear"})</text>`);
+
+    // Baseline $10,000 subtle reference line
+    const basePy = sy(PERF_START_VALUE);
+    if (basePy >= pad.top && basePy <= pad.top + plotH) {
+      parts.push(`<line x1="${pad.left}" y1="${basePy.toFixed(1)}" x2="${pad.left + plotW}" y2="${basePy.toFixed(1)}" stroke="#94a3b8" stroke-dasharray="4,4" stroke-width="1"/>`);
+    }
+
+    // Series curves (individual assets first, portfolios on top)
+    parts.push(`<g clip-path="url(#clip${suffix})">`);
+    if (visible.length === 0) {
+      parts.push(`<text x="${pad.left + plotW / 2}" y="${pad.top + plotH / 2}" text-anchor="middle" font-size="13" fill="#64748b">All curves are hidden — click a series pill below to show it.</text>`);
+    } else {
+      for (const s of visible) {
+        const d = s.values.map((v, i) => `${i === 0 ? "M" : "L"}${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).join(" ");
+        parts.push(`<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.strokeWidth}" stroke-linejoin="round" stroke-linecap="round"/>`);
+      }
+    }
+
+    // Print legend inside chart when printing
+    if (!interactive && visible.length > 0) {
+      const legH = 12 + visible.length * 15;
+      const legW = 165;
+      const lx = pad.left + 10;
+      const ly = pad.top + 8;
+      parts.push(`<rect x="${lx}" y="${ly}" width="${legW}" height="${legH}" rx="4" fill="#ffffff" fill-opacity="0.9" stroke="#cbd5e1" stroke-width="0.9"/>`);
+      visible.forEach((s, idx) => {
+        const yRow = ly + 15 + idx * 15;
+        parts.push(`<line x1="${lx + 8}" y1="${yRow - 3}" x2="${lx + 24}" y2="${yRow - 3}" stroke="${s.color}" stroke-width="${s.strokeWidth}"/>`);
+        parts.push(`<text x="${lx + 30}" y="${yRow}" font-size="10.5" font-weight="${s.isPortfolio ? "700" : "500"}" fill="#1c2430">${escapeHtml(s.label)}</text>`);
+      });
+    }
+
+    // Interactive crosshair group
+    if (interactive) {
+      parts.push(`<g id="perfCrosshair" style="display:none; pointer-events:none;">`);
+      parts.push(`<line id="perfCrossLine" x1="0" y1="${pad.top}" x2="0" y2="${pad.top + plotH}" stroke="#475569" stroke-dasharray="3,3" stroke-width="1.2"/>`);
+      for (const s of visible) {
+        parts.push(`<circle data-cross-key="${s.key}" cx="0" cy="0" r="${s.isPortfolio ? 5 : 4}" fill="${s.color}" stroke="#ffffff" stroke-width="1.5"/>`);
+      }
+      parts.push(`</g>`);
+    }
+
+    parts.push(`</g>`);
+
+    // Transparent hover/touch overlay
+    if (interactive && visible.length > 0) {
+      parts.push(`<rect id="perfOverlay" x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="transparent" style="cursor:crosshair;"/>`);
+    }
+
+    parts.push(`</svg>`);
+    return {
+      svg: parts.join(""),
+      sx,
+      sy,
+      pad,
+      plotW,
+      W
+    };
+  }
+
+  function updatePerfReadout(idx) {
+    const readout = document.getElementById("perfReadout");
+    if (!lastHistory || !currentPerfSeries.length) {
+      readout.innerHTML = "";
+      return;
+    }
+    const months = lastHistory.months;
+    const t = idx !== null && idx >= 0 && idx < months.length ? idx : months.length - 1;
+    const isEnd = idx === null;
+    const visible = currentPerfSeries.filter(s => perfVisibility[s.key] !== false);
+
+    if (visible.length === 0) {
+      readout.innerHTML = `<span class="inspector-muted">Select at least one ticker or portfolio below to inspect values.</span>`;
+      return;
+    }
+
+    const timeLabel = isEnd ? `End (${months[t]})` : `Time: ${months[t]}`;
+    const itemsHtml = visible.map(s => {
+      const val = s.values[t];
+      const pct = ((val / PERF_START_VALUE) - 1) * 100;
+      return `
+        <span class="perf-readout-item">
+          <span class="series-swatch" style="background:${s.color};"></span>
+          <span>${escapeHtml(s.label)}:</span>
+          <strong>${fmtDollar(val)}</strong>
+          <span style="color:#5a6778;">(${fmtSigned(pct, 1)}%)</span>
+        </span>
+      `;
+    }).join("");
+
+    readout.innerHTML = `<strong style="margin-right:4px;">${escapeHtml(timeLabel)}</strong>${itemsHtml}`;
+  }
+
+  function renderPerfSummaryTable(seriesList) {
+    const tbl = document.getElementById("perfSummaryTable");
+    if (!seriesList.length) {
+      tbl.innerHTML = "";
+      return;
+    }
+    const rowsHtml = seriesList.map(s => {
+      const visible = perfVisibility[s.key] !== false;
+      const cls = [s.isPortfolio ? "is-portfolio" : "", visible ? "" : "is-hidden-row"].filter(Boolean).join(" ");
+      return `
+        <tr${cls ? ` class="${cls}"` : ""}>
+          <td>
+            <span class="series-swatch" style="background:${s.color}; margin-right:6px; vertical-align:middle;"></span>
+            ${escapeHtml(s.label)}
+          </td>
+          <td>${fmtDollar(s.metrics.endVal)}</td>
+          <td>${fmtSigned(s.metrics.totalRet * 100, 1)} %</td>
+          <td>${fmt(s.metrics.cagr * 100, 2)} %</td>
+          <td>${fmt(s.metrics.maxDD * 100, 2)} %</td>
+        </tr>
+      `;
+    }).join("");
+
+    tbl.innerHTML = `
+      <thead>
+        <tr>
+          <th>Series (Realized Historical)</th>
+          <th>Final Value ($10k)</th>
+          <th>Total Return</th>
+          <th>Realized CAGR</th>
+          <th>Max Drawdown</th>
+        </tr>
+      </thead>
+      <tbody>${rowsHtml}</tbody>
+    `;
+  }
+
+  function renderPerfToggles(seriesList) {
+    const wrap = document.getElementById("perfToggles");
+    wrap.innerHTML = "";
+    for (const s of seriesList) {
+      const on = perfVisibility[s.key] !== false;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "series-chip" + (on ? "" : " is-off");
+      btn.style.borderColor = on ? s.color : "#cbd5e1";
+      btn.innerHTML = `<span class="series-swatch" style="background:${s.color};"></span><span>${escapeHtml(s.label)}</span>`;
+      btn.title = on ? `Click to hide ${s.label}` : `Click to show ${s.label}`;
+      btn.addEventListener("click", () => {
+        perfVisibility[s.key] = !on;
+        renderPerformanceSection();
+      });
+      wrap.appendChild(btn);
+    }
+  }
+
+  function renderPerformanceSection() {
+    const emptyEl = document.getElementById("perfEmptyState");
+    const activeEl = document.getElementById("perfActiveContent");
+    const badgeEl = document.getElementById("perfPeriodBadge");
+
+    if (!lastResults || !historyMatchesResults(lastHistory, lastResults)) {
+      currentPerfSeries = [];
+      emptyEl.style.display = "block";
+      activeEl.style.display = "none";
+      badgeEl.textContent = "Growth of $10,000 · Monthly Rebalanced";
+      return;
+    }
+
+    emptyEl.style.display = "none";
+    activeEl.style.display = "block";
+
+    const months = lastHistory.months;
+    badgeEl.textContent = `${months[0]} to ${months[months.length - 1]} (${months.length - 1} periods) · Growth of $10,000`;
+
+    currentPerfSeries = buildPerformanceSeries(lastHistory, lastResults);
+    const chartObj = buildPerfChartSVG(months, currentPerfSeries, perfLogScale, true);
+
+    const container = document.getElementById("perfChartContainer");
+    container.innerHTML = chartObj.svg;
+
+    renderPerfToggles(currentPerfSeries);
+    renderPerfSummaryTable(currentPerfSeries);
+    updatePerfReadout(perfHoverIdx);
+
+    // Attach hover & touch crosshair interaction
+    const overlay = document.getElementById("perfOverlay");
+    const svgEl = document.getElementById("perfSvg");
+    const crossGroup = document.getElementById("perfCrosshair");
+    const crossLine = document.getElementById("perfCrossLine");
+
+    if (overlay && svgEl && crossGroup && crossLine) {
+      const visible = currentPerfSeries.filter(s => perfVisibility[s.key] !== false);
+      const N = months.length;
+
+      function updateAtClientX(clientX) {
+        const rect = svgEl.getBoundingClientRect();
+        if (rect.width <= 0) return;
+        const svgX = ((clientX - rect.left) / rect.width) * chartObj.W;
+        const frac = (svgX - chartObj.pad.left) / chartObj.plotW;
+        const clamped = Math.max(0, Math.min(1, frac));
+        const idx = Math.round(clamped * (N - 1));
+        perfHoverIdx = idx;
+
+        const px = chartObj.sx(idx);
+        crossGroup.style.display = "block";
+        crossLine.setAttribute("x1", px.toFixed(1));
+        crossLine.setAttribute("x2", px.toFixed(1));
+
+        for (const s of visible) {
+          const dotEl = crossGroup.querySelector(`[data-cross-key="${s.key}"]`);
+          if (dotEl) {
+            dotEl.setAttribute("cx", px.toFixed(1));
+            dotEl.setAttribute("cy", chartObj.sy(s.values[idx]).toFixed(1));
+          }
+        }
+        updatePerfReadout(idx);
+      }
+
+      overlay.addEventListener("mousemove", (e) => updateAtClientX(e.clientX));
+      overlay.addEventListener("click", (e) => updateAtClientX(e.clientX));
+      overlay.addEventListener("mouseleave", () => {
+        perfHoverIdx = null;
+        crossGroup.style.display = "none";
+        updatePerfReadout(null);
+      });
+      overlay.addEventListener("touchstart", (e) => {
+        if (e.touches && e.touches[0]) updateAtClientX(e.touches[0].clientX);
+      }, { passive: true });
+      overlay.addEventListener("touchmove", (e) => {
+        if (e.touches && e.touches[0]) updateAtClientX(e.touches[0].clientX);
+      }, { passive: true });
     }
   }
 
@@ -2364,7 +3068,7 @@
     };
   }
 
-  // --- SVG Chart ---
+  // --- SVG Efficient Frontier Chart ---
   function niceTicks(minVal, maxVal, approxCount = 6) {
     const span = Math.max(maxVal - minVal, 1e-6);
     const roughStep = span / approxCount;
@@ -2769,6 +3473,43 @@
       </tr>
     `).join("");
 
+    let perfPageHtml = "";
+    if (historyMatchesResults(lastHistory, res) && currentPerfSeries.length > 0) {
+      const perfSvg = buildPerfChartSVG(lastHistory.months, currentPerfSeries, perfLogScale, false).svg;
+      const perfRows = currentPerfSeries.map(s => `
+        <tr class="${s.isPortfolio ? "hl" : ""}">
+          <td class="left">${escapeHtml(s.label)}</td>
+          <td>${fmtDollar(s.metrics.endVal)}</td>
+          <td>${fmtSigned(s.metrics.totalRet * 100, 1)} %</td>
+          <td>${fmt(s.metrics.cagr * 100, 2)} %</td>
+          <td>${fmt(s.metrics.maxDD * 100, 2)} %</td>
+        </tr>
+      `).join("");
+
+      perfPageHtml = `
+        <div class="pr-page-break">
+          <div class="pr-header">
+            <h1 class="pr-title">Historical Performance Over Time — ${escapeHtml(inp.scenarioName)}</h1>
+            <p class="pr-meta">
+              Period: ${lastHistory.months[0]} to ${lastHistory.months[lastHistory.months.length - 1]} |
+              Growth of $10,000 (Monthly Rebalanced) | Scale: ${perfLogScale ? "Logarithmic" : "Linear"}
+            </p>
+          </div>
+          <div class="pr-chart pr-perf-chart">${perfSvg}</div>
+          <div>
+            <h2 class="pr-sec-title">Realized Historical Summary</h2>
+            <table class="pr-table">
+              <thead><tr><th>Series</th><th>Final Value ($10k)</th><th>Total Return</th><th>Realized CAGR</th><th>Max Drawdown</th></tr></thead>
+              <tbody>${perfRows}</tbody>
+            </table>
+          </div>
+          <div class="pr-footer">
+            Historical curves are based on dividend-adjusted monthly total returns from Yahoo Finance over the common overlapping period. Portfolio curves assume monthly rebalancing to target weights.
+          </div>
+        </div>
+      `;
+    }
+
     document.getElementById("print-report").innerHTML = `
       <div class="pr-header">
         <h1 class="pr-title">MPT Portfolio Report — ${escapeHtml(inp.scenarioName)}</h1>
@@ -2805,6 +3546,7 @@
         Computed with MPT Efficient Frontier Optimizer (Markowitz Mean-Variance). CAGR ≈ μ − ½σ²; Rebalancing Bonus ≈ ½(Σw<sub>i</sub>σ<sub>i</sub>² − σ<sub>p</sub>²).<br>
         <strong>Disclaimer:</strong> For educational and analytical modeling purposes only; does not constitute financial advice. All use is at your own risk.
       </div>
+      ${perfPageHtml}
     `;
   }
 
@@ -2823,6 +3565,7 @@
       document.getElementById("chartContainer").innerHTML = buildChartSVG(res, true);
       attachChartInteractions(res);
       renderResultsTable(res);
+      renderPerformanceSection();
 
       const bar = document.getElementById("inspectorBar");
       bar.innerHTML = `<span class="inspector-muted">Tap or hover over any point on the curve or an asset marker to inspect weights and metrics.</span>`;
@@ -2864,7 +3607,7 @@
 
     const payload = {
       app: "MPT Efficient Frontier",
-      version: 5,
+      version: 6,
       saved_at: savedAt,
       scenario_name: raw.scenario_name,
       num_assets: raw.num_assets,
@@ -2873,6 +3616,7 @@
       show_custom: raw.show_custom,
       assets: raw.assets,
       corr_matrix: raw.corr_matrix,
+      history: historyMatchesResults(lastHistory, res) ? lastHistory : null,
       calculated_summary: {
         tangency: packPort(res.tangency),
         custom: packPort(res.custom),
@@ -2907,6 +3651,10 @@
         if (!data.scenario_name) {
           data.scenario_name = file.name.replace(/\.json$/i, "");
         }
+        lastHistory = data.history && Array.isArray(data.history.months) ? data.history : null;
+        perfVisibility = {};
+        perfHoverIdx = null;
+        persistHistoryState();
         applyFormState(data);
         calculateAndRender();
       } catch (err) {
@@ -2962,6 +3710,20 @@
     calculateAndRender();
   });
 
+  // Performance Over Time controls
+  document.getElementById("perfLogScale").addEventListener("change", (e) => {
+    perfLogScale = e.target.checked;
+    renderPerformanceSection();
+  });
+  document.getElementById("btnPerfAll").addEventListener("click", () => {
+    for (const s of currentPerfSeries) perfVisibility[s.key] = true;
+    renderPerformanceSection();
+  });
+  document.getElementById("btnPerfPortfolios").addEventListener("click", () => {
+    for (const s of currentPerfSeries) perfVisibility[s.key] = s.isPortfolio;
+    renderPerformanceSection();
+  });
+
   document.getElementById("btnCalc").addEventListener("click", calculateAndRender);
   document.getElementById("btnSave").addEventListener("click", saveScenarioJSON);
   document.getElementById("btnTopSave").addEventListener("click", saveScenarioJSON);
@@ -2972,6 +3734,10 @@
   document.getElementById("fileInput").addEventListener("change", handleFileLoaded);
 
   document.getElementById("btnReset").addEventListener("click", () => {
+    lastHistory = null;
+    perfVisibility = {};
+    perfHoverIdx = null;
+    persistHistoryState();
     applyFormState(DEFAULT_STATE);
     setFetchStatus("", "");
     calculateAndRender();
@@ -2994,6 +3760,11 @@
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) initial = JSON.parse(saved);
+  } catch (_) {}
+
+  try {
+    const savedHist = localStorage.getItem(HISTORY_STORAGE_KEY);
+    if (savedHist) lastHistory = JSON.parse(savedHist);
   } catch (_) {}
 
   applyFormState(initial);
