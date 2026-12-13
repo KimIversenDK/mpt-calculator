@@ -688,7 +688,7 @@
       .pr-chart svg {
         display: block;
         width: 100%;
-        max-height: 90mm;
+        max-height: 86mm;
         height: auto;
       }
 
@@ -709,13 +709,13 @@
       table.pr-table {
         width: 100%;
         border-collapse: collapse;
-        font-size: 7.8pt;
+        font-size: 7.5pt;
       }
 
       table.pr-table th,
       table.pr-table td {
         border: 0.6px solid #cfd6de;
-        padding: 3.1px 5px;
+        padding: 2.8px 4.5px;
         text-align: center;
       }
 
@@ -766,7 +766,7 @@
       <button type="button" class="btn-top" id="btnTopSave" title="Download current inputs and results as a JSON file">Save Scenario</button>
       <button type="button" class="btn-top" id="btnTopLoad" title="Load a previously saved JSON scenario file">Load Scenario</button>
       <button type="button" class="btn-top" id="btnTopPdf" title="Open print dialog to print or save as A4 PDF">Print / PDF</button>
-      <button type="button" class="btn-top" id="btnReset" title="Restore the default 5-asset baseline scenario">Reset Defaults</button>
+      <button type="button" class="btn-top" id="btnReset" title="Restore the default baseline scenario">Reset Defaults</button>
     </div>
   </header>
 
@@ -782,12 +782,12 @@
         <h2 class="card-title">
           <span>
             Auto-Fill from Yahoo Finance
-            <button type="button" class="help-badge" data-help="Enter 2 to 5 Yahoo Finance tickers separated by commas (e.g. QQQ, LMT, UNH, GLD, DBMF or BA.L). Fetches monthly dividend-adjusted prices over the common history, calculates annualized arithmetic return, standard deviation, and pairwise correlations, then plots the Efficient Frontier automatically.">?</button>
+            <button type="button" class="help-badge" data-help="Enter 2 to 6 Yahoo Finance tickers separated by commas (e.g. QQQ, LMT, UNH, GLD, DBMF, BA.L). Fetches monthly dividend-adjusted prices over the common history, calculates annualized arithmetic return, standard deviation, and pairwise correlations, resets bounds to 0–100% with equal-weighted Custom %, and plots the Efficient Frontier automatically.">?</button>
           </span>
           <span class="card-subtitle">Monthly total return</span>
         </h2>
         <div class="fetch-row">
-          <input type="text" id="tickerInput" placeholder="e.g. QQQ, LMT, UNH, GLD, DBMF" autocomplete="off" spellcheck="false" title="Enter 2 to 5 Yahoo Finance tickers separated by commas">
+          <input type="text" id="tickerInput" placeholder="e.g. QQQ, LMT, UNH, GLD, DBMF, BA.L" autocomplete="off" spellcheck="false" title="Enter 2 to 6 Yahoo Finance tickers separated by commas">
           <button type="button" class="btn-accent" id="btnFetchTickers" style="white-space:nowrap;">Fetch &amp; Calculate</button>
         </div>
         <div class="fetch-options">
@@ -822,20 +822,21 @@
               Scenario Name:
               <button type="button" class="help-badge" data-help="A descriptive title for your portfolio scenario. Used as the header on the chart, PDF report, and exported JSON filename.">?</button>
             </label>
-            <input type="text" id="scenarioName" value="30-20-20-15-15 Conservative" title="A descriptive title for your portfolio scenario. Used in PDF reports and JSON filenames.">
+            <input type="text" id="scenarioName" value="Equal-Weight Baseline" title="A descriptive title for your portfolio scenario. Used in PDF reports and JSON filenames.">
           </div>
         </div>
         <div class="form-row">
           <div class="field-inline">
             <label for="numAssets">
               Assets:
-              <button type="button" class="help-badge" data-help="Select how many active asset classes (2 to 5) to include in the optimization.">?</button>
+              <button type="button" class="help-badge" data-help="Select how many active asset classes (2 to 6) to include in the optimization.">?</button>
             </label>
-            <select id="numAssets" style="width:68px;" title="Select how many active asset classes (2 to 5) to include in the optimization.">
+            <select id="numAssets" style="width:68px;" title="Select how many active asset classes (2 to 6) to include in the optimization.">
               <option value="2">2</option>
               <option value="3">3</option>
               <option value="4">4</option>
               <option value="5" selected>5</option>
+              <option value="6">6</option>
             </select>
           </div>
           <div class="field-inline">
@@ -970,29 +971,31 @@
 (() => {
   "use strict";
 
-  const MAX_ASSETS = 5;
+  const MAX_ASSETS = 6;
   const STORAGE_KEY = "mpt_efficient_frontier_state_en_v1";
   const PROXY_STORAGE_KEY = "mpt_custom_cors_proxy_v1";
 
   const DEFAULT_STATE = {
-    scenario_name: "30-20-20-15-15 Conservative",
+    scenario_name: "Equal-Weight Baseline",
     num_assets: 5,
     rf: "3.5",
     allow_short: false,
     show_custom: true,
     assets: [
-      { name: "Equities", ret: "9.5", std: "13.98", min_w: "0", max_w: "60", custom_w: "30" },
-      { name: "CAT-bonds", ret: "6.5", std: "9.0", min_w: "0", max_w: "25", custom_w: "20" },
-      { name: "DBMF", ret: "7.0", std: "10.45", min_w: "0", max_w: "25", custom_w: "20" },
-      { name: "Gold", ret: "6.5", std: "16.97", min_w: "0", max_w: "25", custom_w: "15" },
-      { name: "TLT", ret: "5.0", std: "13.42", min_w: "0", max_w: "25", custom_w: "15" }
+      { name: "Equities", ret: "9.5", std: "13.98", min_w: "0", max_w: "100", custom_w: "20" },
+      { name: "CAT-bonds", ret: "6.5", std: "9.0", min_w: "0", max_w: "100", custom_w: "20" },
+      { name: "DBMF", ret: "7.0", std: "10.45", min_w: "0", max_w: "100", custom_w: "20" },
+      { name: "Gold", ret: "6.5", std: "16.97", min_w: "0", max_w: "100", custom_w: "20" },
+      { name: "TLT", ret: "5.0", std: "13.42", min_w: "0", max_w: "100", custom_w: "20" },
+      { name: "", ret: "", std: "", min_w: "0", max_w: "100", custom_w: "0" }
     ],
     corr_matrix: [
-      ["1.00", "0.174", "0.002", "0.108", "-0.125"],
-      ["0.174", "1.00", "-0.072", "0.078", "0.115"],
-      ["0.002", "-0.072", "1.00", "0.215", "0.104"],
-      ["0.108", "0.078", "0.215", "1.00", "0.230"],
-      ["-0.125", "0.115", "0.104", "0.230", "1.00"]
+      ["1.00", "0.174", "0.002", "0.108", "-0.125", "0.000"],
+      ["0.174", "1.00", "-0.072", "0.078", "0.115", "0.000"],
+      ["0.002", "-0.072", "1.00", "0.215", "0.104", "0.000"],
+      ["0.108", "0.078", "0.215", "1.00", "0.230", "0.000"],
+      ["-0.125", "0.115", "0.104", "0.230", "1.00", "0.000"],
+      ["0.000", "0.000", "0.000", "0.000", "0.000", "1.00"]
     ]
   };
 
@@ -1116,6 +1119,14 @@
     return s;
   }
 
+  function computeEqualWeights(n) {
+    const baseW = Math.floor(1000 / n) / 10;
+    const ws = new Array(n).fill(baseW);
+    const rem = Math.round((100 - baseW * n) * 10) / 10;
+    ws[n - 1] = Math.round((ws[n - 1] + rem) * 10) / 10;
+    return ws;
+  }
+
   // --- Linear Algebra (Gaussian elimination + Jacobi eigenvalues) ---
   function solveLinearSystem(A, b) {
     const n = b.length;
@@ -1198,7 +1209,7 @@
     return A.map((r, i) => r[i]);
   }
 
-  // --- Exact Box-Constrained QP via Active-Set Enumeration (n <= 5 -> max 3^5 = 243) ---
+  // --- Exact Box-Constrained QP via Active-Set Enumeration (n <= 6 -> max 3^6 = 729) ---
   function solveLinearBox(mu, minW, maxW, maximize) {
     const n = mu.length;
     const w = [...minW];
@@ -1732,7 +1743,7 @@
     }
 
     if (uniqueTickers.length < 2 || uniqueTickers.length > MAX_ASSETS) {
-      setFetchStatus("err", "Please enter between 2 and 5 unique tickers separated by commas (e.g. QQQ, LMT, UNH, GLD, DBMF).");
+      setFetchStatus("err", `Please enter between 2 and ${MAX_ASSETS} unique tickers separated by commas (e.g. QQQ, LMT, UNH, GLD, DBMF, BA.L).`);
       return;
     }
 
@@ -1753,41 +1764,37 @@
       document.getElementById("numAssets").value = String(n);
       document.getElementById("scenarioName").value = `${uniqueTickers.join(", ")} (${stats.startYM.slice(0, 4)}-${stats.endYM.slice(0, 4)})`;
 
-      const baseW = Math.floor((1000 / n)) / 10;
-      const customWs = new Array(n).fill(baseW);
-      const rem = Math.round((100 - baseW * n) * 10) / 10;
-      customWs[n - 1] = Math.round((customWs[n - 1] + rem) * 10) / 10;
+      const customWs = computeEqualWeights(n);
 
-      let sumMin = 0, sumMax = 0, boundsValid = true;
-      for (let i = 0; i < n; i++) {
-        const mn = parseNum(assetInputs[i].min_w.value);
-        const mx = parseNum(assetInputs[i].max_w.value);
-        if (Number.isNaN(mn) || Number.isNaN(mx) || mn > mx) {
-          boundsValid = false;
-          break;
-        }
-        sumMin += mn;
-        sumMax += mx;
-      }
-      const resetBounds = !boundsValid || sumMin > 100 || sumMax < 100;
-
+      // Populate active tickers and always reset bounds to 0–100% + equal-weighted Custom %
       for (let i = 0; i < n; i++) {
         assetInputs[i].name.value = uniqueTickers[i];
         assetInputs[i].ret.value = stats.annRetsPct[i].toFixed(2);
         assetInputs[i].std.value = Math.max(0.01, stats.annStdsPct[i]).toFixed(2);
-        if (resetBounds) {
-          assetInputs[i].min_w.value = "0";
-          assetInputs[i].max_w.value = "100";
-        }
+        assetInputs[i].min_w.value = "0";
+        assetInputs[i].max_w.value = "100";
         assetInputs[i].custom_w.value = String(customWs[i]);
       }
 
-      for (let i = 0; i < n; i++) {
-        for (let j = 0; j < n; j++) {
+      // Clear all unused rows completely so old tickers never linger
+      for (let i = n; i < MAX_ASSETS; i++) {
+        assetInputs[i].name.value = "";
+        assetInputs[i].ret.value = "";
+        assetInputs[i].std.value = "";
+        assetInputs[i].min_w.value = "0";
+        assetInputs[i].max_w.value = "100";
+        assetInputs[i].custom_w.value = "0";
+      }
+
+      // Populate active correlations and clear unused correlation cells
+      for (let i = 0; i < MAX_ASSETS; i++) {
+        for (let j = 0; j < MAX_ASSETS; j++) {
           if (i === j) {
             corrInputs[i][j].value = "1.00";
-          } else {
+          } else if (i < n && j < n) {
             corrInputs[i][j].value = stats.corr[i][j].toFixed(3);
+          } else {
+            corrInputs[i][j].value = "0.000";
           }
         }
       }
@@ -1797,10 +1804,9 @@
       calculateAndRender();
 
       const freqLabel = stats.periodsPerYear === 12 ? "monthly" : (stats.periodsPerYear === 4 ? "quarterly" : "periodic");
-      const boundsNote = resetBounds ? " · Min/Max reset to 0–100%" : "";
       setFetchStatus(
         "ok",
-        `Loaded ${n} tickers · Common period: ${stats.startYM} to ${stats.endYM} (${stats.months} ${freqLabel} returns, adj. close)${boundsNote}.`
+        `Loaded ${n} tickers · Common period: ${stats.startYM} to ${stats.endYM} (${stats.months} ${freqLabel} returns, adj. close) · Min/Max: 0–100%, Custom: equal-weighted.`
       );
     } catch (err) {
       setFetchStatus(
@@ -1818,6 +1824,8 @@
   const corrTable = document.getElementById("corrTable");
   const assetInputs = [];
   const corrInputs = Array.from({ length: MAX_ASSETS }, () => new Array(MAX_ASSETS));
+  const corrCells = Array.from({ length: MAX_ASSETS }, () => new Array(MAX_ASSETS));
+  const corrRowsTr = [];
   const corrColHeaders = [];
   const corrRowHeaders = [];
 
@@ -1929,8 +1937,10 @@
         td.appendChild(inp);
         tr.appendChild(td);
         corrInputs[i][j] = inp;
+        corrCells[i][j] = td;
       }
       tbody.appendChild(tr);
+      corrRowsTr.push(tr);
     }
     corrTable.appendChild(tbody);
   }
@@ -1975,13 +1985,19 @@
     for (let i = 0; i < MAX_ASSETS; i++) {
       const active = i < n;
       assetInputs[i].tr.classList.toggle("inactive-row", !active);
+      assetInputs[i].tr.style.display = active ? "" : "none";
       for (const k of ["name", "ret", "std", "min_w", "max_w", "custom_w"]) {
         assetInputs[i][k].disabled = !active;
       }
+
+      // Hide inactive rows & columns in correlation matrix
+      corrRowsTr[i].style.display = active ? "" : "none";
+      corrColHeaders[i].style.display = active ? "" : "none";
       corrRowHeaders[i].classList.toggle("inactive-label", !active);
       corrColHeaders[i].classList.toggle("inactive-label", !active);
 
       for (let j = 0; j < MAX_ASSETS; j++) {
+        corrCells[i][j].style.display = (i < n && j < n) ? "" : "none";
         if (i < n && j < n && i < j) {
           corrInputs[i][j].disabled = false;
         } else {
@@ -2021,7 +2037,8 @@
 
     const assets = Array.isArray(data.assets) ? data.assets : [];
     for (let i = 0; i < MAX_ASSETS; i++) {
-      const src = assets[i] || DEFAULT_STATE.assets[i];
+      const fallback = DEFAULT_STATE.assets[i] || { name: "", ret: "", std: "", min_w: "0", max_w: "100", custom_w: "0" };
+      const src = assets[i] || fallback;
       for (const k of ["name", "ret", "std", "min_w", "max_w", "custom_w"]) {
         assetInputs[i][k].value = src[k] !== undefined ? String(src[k]) : "";
       }
@@ -2643,7 +2660,7 @@
 
     const payload = {
       app: "MPT Efficient Frontier",
-      version: 3,
+      version: 4,
       saved_at: savedAt,
       scenario_name: raw.scenario_name,
       num_assets: raw.num_assets,
