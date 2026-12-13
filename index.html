@@ -620,13 +620,17 @@
       min-width: 390px;
     }
 
+    table.corr-grid.corr-wide {
+      min-width: 505px;
+    }
+
     table.corr-grid th {
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 700;
       color: var(--navy);
       padding: 3px 2px;
       text-align: center;
-      max-width: 72px;
+      max-width: 66px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -635,7 +639,7 @@
     table.corr-grid th.row-head {
       text-align: right;
       padding-right: 6px;
-      width: 74px;
+      width: 68px;
     }
 
     table.corr-grid td {
@@ -644,8 +648,14 @@
 
     table.corr-grid input {
       text-align: center;
-      padding: 5px 4px;
-      font-size: 14px;
+      padding: 5px 3px;
+      font-size: 13.5px;
+    }
+
+    table.corr-grid.corr-wide input {
+      font-size: 12.5px;
+      padding: 4px 2px;
+      min-height: 31px;
     }
 
     table.corr-grid input.diag {
@@ -1006,8 +1016,12 @@
       .pr-chart svg {
         display: block;
         width: 100%;
-        max-height: 86mm;
+        max-height: 84mm;
         height: auto;
+      }
+
+      #print-report.pr-compact .pr-chart svg {
+        max-height: 72mm;
       }
 
       .pr-chart.pr-perf-chart svg {
@@ -1016,9 +1030,9 @@
 
       .pr-mid-grid {
         display: grid;
-        grid-template-columns: 1.25fr 1fr;
-        gap: 10px;
-        margin-bottom: 10px;
+        grid-template-columns: 1.15fr 1fr;
+        gap: 9px;
+        margin-bottom: 8px;
       }
 
       .pr-sec-title {
@@ -1031,14 +1045,23 @@
       table.pr-table {
         width: 100%;
         border-collapse: collapse;
-        font-size: 7.5pt;
+        font-size: 7.4pt;
+      }
+
+      #print-report.pr-compact table.pr-table {
+        font-size: 6.7pt;
       }
 
       table.pr-table th,
       table.pr-table td {
         border: 0.6px solid #cfd6de;
-        padding: 2.8px 4.5px;
+        padding: 2.5px 4px;
         text-align: center;
+      }
+
+      #print-report.pr-compact table.pr-table th,
+      #print-report.pr-compact table.pr-table td {
+        padding: 2px 3px;
       }
 
       table.pr-table thead th {
@@ -1071,10 +1094,10 @@
       }
 
       .pr-footer {
-        margin-top: 8px;
-        font-size: 7.2pt;
+        margin-top: 7px;
+        font-size: 7.1pt;
         color: #5a6778;
-        line-height: 1.38;
+        line-height: 1.36;
       }
     }
   </style>
@@ -1104,12 +1127,12 @@
         <h2 class="card-title">
           <span>
             Auto-Fill from Yahoo Finance
-            <button type="button" class="help-badge" data-help="Enter 2 to 6 tickers or saved custom ETFs separated by commas (e.g. DEF.KHI, HEALTH.KHI, TECH.KHI, GOLD.KHI). Click any saved ETF pill below to insert it, or build one on the fly using NAME=(A+B+C). Bounds reset to 0–100% and Custom % to equal-weight automatically.">?</button>
+            <button type="button" class="help-badge" data-help="Enter 2 to 8 tickers or saved custom ETFs separated by commas (e.g. DEF.KHI, HEALTH.KHI, TECH.KHI, CYBER.KHI, GOLD.KHI, MIXED.KHI, AQMIX, SHRIX). Click any saved ETF pill below to insert it, or build one on the fly using NAME=(A+B+C). Bounds reset to 0–100% and Custom % to equal-weight automatically.">?</button>
           </span>
           <span class="card-subtitle">Monthly total return</span>
         </h2>
         <div class="fetch-row">
-          <input type="text" id="tickerInput" placeholder="e.g. DEF.KHI, HEALTH.KHI, TECH.KHI, GOLD.KHI, AQMIX" autocomplete="off" spellcheck="false" title="Enter 2 to 6 Yahoo Finance tickers or saved custom ETFs separated by commas">
+          <input type="text" id="tickerInput" placeholder="e.g. DEF.KHI, HEALTH.KHI, TECH.KHI, GOLD.KHI, AQMIX, SHRIX" autocomplete="off" spellcheck="false" title="Enter 2 to 8 Yahoo Finance tickers or saved custom ETFs separated by commas">
           <button type="button" class="btn-accent" id="btnFetchTickers" style="white-space:nowrap;">Fetch &amp; Calculate</button>
         </div>
         <div class="fetch-options">
@@ -1123,7 +1146,7 @@
               <option value="3y">3 years</option>
             </select>
           </div>
-          <span>US &amp; intl. tickers (e.g. BA.L, ASML.AS)</span>
+          <span>Up to 8 tickers · US &amp; intl. (BA.L, ASML.AS)</span>
         </div>
 
         <!-- Quick-insert Saved Custom ETFs -->
@@ -1174,14 +1197,16 @@
           <div class="field-inline">
             <label for="numAssets">
               Assets:
-              <button type="button" class="help-badge" data-help="Select how many active asset classes (2 to 6) to include in the optimization.">?</button>
+              <button type="button" class="help-badge" data-help="Select how many active asset classes (2 to 8) to include in the optimization.">?</button>
             </label>
-            <select id="numAssets" style="width:68px;" title="Select how many active asset classes (2 to 6) to include in the optimization.">
+            <select id="numAssets" style="width:68px;" title="Select how many active asset classes (2 to 8) to include in the optimization.">
               <option value="2">2</option>
               <option value="3">3</option>
               <option value="4">4</option>
               <option value="5" selected>5</option>
               <option value="6">6</option>
+              <option value="7">7</option>
+              <option value="8">8</option>
             </select>
           </div>
           <div class="field-inline">
@@ -1354,7 +1379,7 @@
 (() => {
   "use strict";
 
-  const MAX_ASSETS = 6;
+  const MAX_ASSETS = 8;
   const STORAGE_KEY = "mpt_efficient_frontier_state_en_v1";
   const HISTORY_STORAGE_KEY = "mpt_efficient_frontier_history_v1";
   const PROXY_STORAGE_KEY = "mpt_custom_cors_proxy_v1";
@@ -1376,7 +1401,9 @@
     "#9467bd", // Purple
     "#17becf", // Teal
     "#b58900", // Warm Gold
-    "#8c564b"  // Brown
+    "#8c564b", // Brown
+    "#e377c2", // Pink
+    "#5254a3"  // Indigo
   ];
   const TANGENCY_LINE_COLOR = "#d62728";
   const CUSTOM_LINE_COLOR = "#0072bd";
@@ -1393,15 +1420,19 @@
       { name: "DBMF", ret: "7.0", std: "10.45", min_w: "0", max_w: "100", custom_w: "20" },
       { name: "Gold", ret: "6.5", std: "16.97", min_w: "0", max_w: "100", custom_w: "20" },
       { name: "TLT", ret: "5.0", std: "13.42", min_w: "0", max_w: "100", custom_w: "20" },
+      { name: "", ret: "", std: "", min_w: "0", max_w: "100", custom_w: "0" },
+      { name: "", ret: "", std: "", min_w: "0", max_w: "100", custom_w: "0" },
       { name: "", ret: "", std: "", min_w: "0", max_w: "100", custom_w: "0" }
     ],
     corr_matrix: [
-      ["1.00", "0.174", "0.002", "0.108", "-0.125", "0.000"],
-      ["0.174", "1.00", "-0.072", "0.078", "0.115", "0.000"],
-      ["0.002", "-0.072", "1.00", "0.215", "0.104", "0.000"],
-      ["0.108", "0.078", "0.215", "1.00", "0.230", "0.000"],
-      ["-0.125", "0.115", "0.104", "0.230", "1.00", "0.000"],
-      ["0.000", "0.000", "0.000", "0.000", "0.000", "1.00"]
+      ["1.00", "0.174", "0.002", "0.108", "-0.125", "0.000", "0.000", "0.000"],
+      ["0.174", "1.00", "-0.072", "0.078", "0.115", "0.000", "0.000", "0.000"],
+      ["0.002", "-0.072", "1.00", "0.215", "0.104", "0.000", "0.000", "0.000"],
+      ["0.108", "0.078", "0.215", "1.00", "0.230", "0.000", "0.000", "0.000"],
+      ["-0.125", "0.115", "0.104", "0.230", "1.00", "0.000", "0.000", "0.000"],
+      ["0.000", "0.000", "0.000", "0.000", "0.000", "1.00", "0.000", "0.000"],
+      ["0.000", "0.000", "0.000", "0.000", "0.000", "0.000", "1.00", "0.000"],
+      ["0.000", "0.000", "0.000", "0.000", "0.000", "0.000", "0.000", "1.00"]
     ]
   };
 
@@ -1675,7 +1706,6 @@
       return;
     }
 
-    // Validate syntax via parseBasketComponents
     try {
       parseBasketComponents(nameRaw, parts.join("+"));
     } catch (err) {
@@ -1692,7 +1722,7 @@
     setFetchStatus("ok", `Saved custom ETF '${nameRaw}' (${savedCustomEtfs[nameRaw]}). Click its pill or type '${nameRaw}' in the ticker box to use it.`);
   }
 
-  // --- Linear Algebra (Gaussian elimination + Jacobi eigenvalues) ---
+  // --- Linear Algebra (Gaussian elimination, Matrix Inverse & Jacobi eigenvalues) ---
   function solveLinearSystem(A, b) {
     const n = b.length;
     const M = A.map((row, i) => [...row, b[i]]);
@@ -1735,10 +1765,53 @@
     return x;
   }
 
+  function invertMatrix(A) {
+    const n = A.length;
+    const M = Array.from({ length: n }, (_, i) => {
+      const row = new Array(2 * n).fill(0);
+      for (let j = 0; j < n; j++) row[j] = A[i][j];
+      row[n + i] = 1.0;
+      return row;
+    });
+
+    for (let col = 0; col < n; col++) {
+      let pivotRow = col;
+      let maxAbs = Math.abs(M[col][col]);
+      for (let r = col + 1; r < n; r++) {
+        const v = Math.abs(M[r][col]);
+        if (v > maxAbs) {
+          maxAbs = v;
+          pivotRow = r;
+        }
+      }
+      if (maxAbs < 1e-13) return null;
+
+      if (pivotRow !== col) {
+        const tmp = M[col];
+        M[col] = M[pivotRow];
+        M[pivotRow] = tmp;
+      }
+
+      const piv = M[col][col];
+      for (let c = 0; c < 2 * n; c++) M[col][c] /= piv;
+
+      for (let r = 0; r < n; r++) {
+        if (r === col) continue;
+        const factor = M[r][col];
+        if (factor === 0) continue;
+        for (let c = 0; c < 2 * n; c++) {
+          M[r][c] -= factor * M[col][c];
+        }
+      }
+    }
+
+    return M.map(row => row.slice(n));
+  }
+
   function symmetricEigenvalues(mat) {
     const n = mat.length;
     const A = mat.map(r => [...r]);
-    for (let iter = 0; iter < 60; iter++) {
+    for (let iter = 0; iter < 80; iter++) {
       let p = 0, q = 1, maxOff = 0;
       for (let i = 0; i < n; i++) {
         for (let j = i + 1; j < n; j++) {
@@ -1774,7 +1847,7 @@
     return A.map((r, i) => r[i]);
   }
 
-  // --- Exact Box-Constrained QP via Active-Set Enumeration (n <= 6 -> max 3^6 = 729) ---
+  // --- Fast Exact Box-Constrained QP (ADMM + Exact KKT Active-Set Polish, scales smoothly to n = 8+) ---
   function solveLinearBox(mu, minW, maxW, maximize) {
     const n = mu.length;
     const w = [...minW];
@@ -1793,145 +1866,240 @@
     return { weights: w, ret: dot(w, mu) };
   }
 
-  function solveBoxQP(cov, mu, minW, maxW, targetRet = null) {
+  function createBoxQPSolver(cov, mu, minW, maxW) {
     const n = mu.length;
-    const totalStates = Math.pow(3, n);
-    let bestVar = Infinity;
-    let bestW = null;
+    const minRetSol = solveLinearBox(mu, minW, maxW, false);
+    const maxRetSol = solveLinearBox(mu, minW, maxW, true);
+    const rMinFeas = minRetSol.ret;
+    const rMaxFeas = maxRetSol.ret;
 
-    const state = new Array(n);
-    const wCand = new Array(n);
+    let diagSum = 0;
+    for (let i = 0; i < n; i++) diagSum += cov[i][i];
+    const rho = Math.max((diagSum / n) * 2.0, 1e-4);
 
-    for (let mask = 0; mask < totalStates; mask++) {
-      let tmp = mask;
-      const freeIdx = [];
-      let sumFixed = 0;
-      let retFixed = 0;
-      let minFreeSum = 0;
-      let maxFreeSum = 0;
+    function buildKInv(hasRet) {
+      const m = hasRet ? 2 : 1;
+      const dim = n + m;
+      const K = Array.from({ length: dim }, () => new Array(dim).fill(0));
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < n; j++) {
+          K[i][j] = cov[i][j] + (i === j ? rho + 1e-12 : 0);
+        }
+        K[i][n] = 1.0;
+        K[n][i] = 1.0;
+        if (hasRet) {
+          K[i][n + 1] = mu[i];
+          K[n + 1][i] = mu[i];
+        }
+      }
+      return invertMatrix(K);
+    }
+
+    const kInv1 = buildKInv(false);
+    const kInv2 = (rMaxFeas - rMinFeas > 1e-11) ? buildKInv(true) : null;
+
+    function solveWorkingSet(st, hasRet, targetRet) {
+      const free = [];
+      const wCand = new Array(n).fill(0);
+      let sumFix = 0;
+      let retFix = 0;
 
       for (let i = 0; i < n; i++) {
-        const s = tmp % 3;
-        tmp = (tmp - s) / 3;
-        state[i] = s;
-        if (s === 0) {
-          freeIdx.push(i);
-          minFreeSum += minW[i];
-          maxFreeSum += maxW[i];
-        } else if (s === 1) {
+        if (st[i] === 0) {
+          free.push(i);
+        } else if (st[i] === 1) {
           wCand[i] = minW[i];
-          sumFixed += minW[i];
-          retFixed += minW[i] * mu[i];
+          sumFix += minW[i];
+          retFix += minW[i] * mu[i];
         } else {
           wCand[i] = maxW[i];
-          sumFixed += maxW[i];
-          retFixed += maxW[i] * mu[i];
+          sumFix += maxW[i];
+          retFix += maxW[i] * mu[i];
         }
       }
 
-      const remSum = 1.0 - sumFixed;
-      if (remSum < minFreeSum - 1e-8 || remSum > maxFreeSum + 1e-8) continue;
-
-      const k = freeIdx.length;
-      if (k === 0) {
-        if (Math.abs(remSum) > 1e-7) continue;
-        if (targetRet !== null && Math.abs(targetRet - retFixed) > 1e-7) continue;
-        const v = Math.max(quadForm(wCand, cov), 0);
-        if (v < bestVar) {
-          bestVar = v;
-          bestW = [...wCand];
-        }
-        continue;
-      }
+      const remSum = 1.0 - sumFix;
+      const remRet = hasRet ? targetRet - retFix : 0;
+      const k = free.length;
 
       let effM = 1;
-      const remRet = targetRet !== null ? targetRet - retFixed : 0;
-
-      if (targetRet !== null) {
+      if (hasRet) {
+        if (k === 0) return null;
         let minMuF = Infinity, maxMuF = -Infinity;
         for (let a = 0; a < k; a++) {
-          const val = mu[freeIdx[a]];
+          const val = mu[free[a]];
           if (val < minMuF) minMuF = val;
           if (val > maxMuF) maxMuF = val;
         }
         if (maxMuF - minMuF < 1e-11) {
-          if (Math.abs(mu[freeIdx[0]] * remSum - remRet) > 1e-7) continue;
+          if (Math.abs(mu[free[0]] * remSum - remRet) > 1e-6) return null;
           effM = 1;
         } else {
           effM = 2;
         }
       }
+      if (k < effM) return null;
 
-      if (k < effM) continue;
+      const dim = k + effM;
+      const M = Array.from({ length: dim }, () => new Array(dim).fill(0));
+      const rhs = new Array(dim).fill(0);
 
-      let solFree = null;
-      if (k === effM) {
-        if (effM === 1) {
-          solFree = [remSum];
-        } else {
-          const m0 = mu[freeIdx[0]];
-          const m1 = mu[freeIdx[1]];
-          const det = m0 - m1;
-          if (Math.abs(det) < 1e-12) continue;
-          const w0 = (remRet - m1 * remSum) / det;
-          const w1 = remSum - w0;
-          solFree = [w0, w1];
-        }
-      } else {
-        const dim = k + effM;
-        const M = Array.from({ length: dim }, () => new Array(dim).fill(0));
-        const rhs = new Array(dim).fill(0);
-
-        for (let a = 0; a < k; a++) {
-          const ia = freeIdx[a];
-          for (let b = 0; b < k; b++) {
-            const ib = freeIdx[b];
-            M[a][b] = cov[ia][ib] + (a === b ? 1e-13 : 0);
-          }
-          M[a][k] = 1.0;
-          M[k][a] = 1.0;
-          if (effM === 2) {
-            M[a][k + 1] = mu[ia];
-            M[k + 1][a] = mu[ia];
-          }
-          let fixedGrad = 0;
-          for (let j = 0; j < n; j++) {
-            if (state[j] !== 0) fixedGrad += cov[ia][j] * wCand[j];
-          }
-          rhs[a] = -fixedGrad;
-        }
-        rhs[k] = remSum;
-        if (effM === 2) rhs[k + 1] = remRet;
-
-        const sol = solveLinearSystem(M, rhs);
-        if (!sol) continue;
-        solFree = sol.slice(0, k);
-      }
-
-      let feasible = true;
       for (let a = 0; a < k; a++) {
-        const idx = freeIdx[a];
-        const val = solFree[a];
-        if (!Number.isFinite(val) || val < minW[idx] - 1e-7 || val > maxW[idx] + 1e-7) {
-          feasible = false;
-          break;
+        const ia = free[a];
+        for (let b = 0; b < k; b++) {
+          const ib = free[b];
+          M[a][b] = cov[ia][ib] + (a === b ? 1e-13 : 0);
         }
-        wCand[idx] = Math.min(maxW[idx], Math.max(minW[idx], val));
+        M[a][k] = 1.0;
+        M[k][a] = 1.0;
+        if (effM === 2) {
+          M[a][k + 1] = mu[ia];
+          M[k + 1][a] = mu[ia];
+        }
+        let fixedGrad = 0;
+        for (let j = 0; j < n; j++) {
+          if (st[j] !== 0) fixedGrad += cov[ia][j] * wCand[j];
+        }
+        rhs[a] = -fixedGrad;
       }
-      if (!feasible) continue;
+      rhs[k] = remSum;
+      if (effM === 2) rhs[k + 1] = remRet;
 
-      const sCheck = wCand.reduce((acc, v) => acc + v, 0);
-      if (Math.abs(sCheck - 1.0) > 1e-6) continue;
-      if (targetRet !== null && Math.abs(dot(wCand, mu) - targetRet) > 1e-6) continue;
+      const sol = solveLinearSystem(M, rhs);
+      if (!sol) return null;
 
-      const v = Math.max(quadForm(wCand, cov), 0);
-      if (v < bestVar) {
-        bestVar = v;
-        bestW = [...wCand];
-      }
+      for (let a = 0; a < k; a++) wCand[free[a]] = sol[a];
+      const nu1 = sol[k];
+      const nu2 = effM === 2 ? sol[k + 1] : 0;
+      return { w: wCand, nu1, nu2 };
     }
 
-    return bestW;
+    function solve(targetRet = null) {
+      const hasRet = targetRet !== null;
+      if (hasRet) {
+        if (targetRet < rMinFeas - 1e-7 || targetRet > rMaxFeas + 1e-7) return null;
+        if (rMaxFeas - rMinFeas < 1e-11) return [...minRetSol.weights];
+        if (Math.abs(targetRet - rMinFeas) < 1e-10) return [...minRetSol.weights];
+        if (Math.abs(targetRet - rMaxFeas) < 1e-10) return [...maxRetSol.weights];
+      }
+
+      const KInv = hasRet ? kInv2 : kInv1;
+      if (!KInv) return null;
+
+      const dim = n + (hasRet ? 2 : 1);
+      const z = new Array(n);
+      if (hasRet) {
+        const t = Math.min(1, Math.max(0, (targetRet - rMinFeas) / (rMaxFeas - rMinFeas)));
+        for (let i = 0; i < n; i++) {
+          z[i] = (1 - t) * minRetSol.weights[i] + t * maxRetSol.weights[i];
+        }
+      } else {
+        for (let i = 0; i < n; i++) {
+          z[i] = 0.5 * (minRetSol.weights[i] + maxRetSol.weights[i]);
+        }
+      }
+
+      const y = new Array(n).fill(0);
+      const rhs = new Array(dim).fill(0);
+      const x = new Array(n);
+      const zNew = new Array(n);
+      rhs[n] = 1.0;
+      if (hasRet) rhs[n + 1] = targetRet;
+
+      const alpha = 1.6;
+      for (let it = 0; it < 260; it++) {
+        for (let i = 0; i < n; i++) rhs[i] = rho * (z[i] - y[i]);
+        for (let i = 0; i < n; i++) {
+          const row = KInv[i];
+          let s = 0;
+          for (let j = 0; j < dim; j++) s += row[j] * rhs[j];
+          x[i] = s;
+        }
+
+        let rNorm = 0;
+        let sNorm = 0;
+        for (let i = 0; i < n; i++) {
+          const xHat = alpha * x[i] + (1 - alpha) * z[i];
+          const v = xHat + y[i];
+          const zn = v < minW[i] ? minW[i] : (v > maxW[i] ? maxW[i] : v);
+          zNew[i] = zn;
+          y[i] += xHat - zn;
+          const rDiff = Math.abs(x[i] - zn);
+          const sDiff = Math.abs(zn - z[i]);
+          if (rDiff > rNorm) rNorm = rDiff;
+          if (sDiff > sNorm) sNorm = sDiff;
+          z[i] = zn;
+        }
+        if (it > 15 && rNorm < 1e-8 && sNorm < 1e-8) break;
+      }
+
+      // Exact KKT active-set polish from identified bounds
+      const state = new Array(n).fill(0);
+      const tolAct = 1e-5;
+      for (let i = 0; i < n; i++) {
+        if (z[i] <= minW[i] + tolAct) state[i] = 1;
+        else if (z[i] >= maxW[i] - tolAct) state[i] = 2;
+      }
+
+      for (let iter = 0; iter < 28; iter++) {
+        const res = solveWorkingSet(state, hasRet, targetRet);
+        if (!res) break;
+        const { w: wp, nu1, nu2 } = res;
+
+        let worstViol = 0;
+        let violIdx = -1;
+        let violSide = 0;
+        for (let i = 0; i < n; i++) {
+          if (state[i] === 0) {
+            if (wp[i] < minW[i] - 1e-8 && (minW[i] - wp[i]) > worstViol) {
+              worstViol = minW[i] - wp[i];
+              violIdx = i;
+              violSide = 1;
+            } else if (wp[i] > maxW[i] + 1e-8 && (wp[i] - maxW[i]) > worstViol) {
+              worstViol = wp[i] - maxW[i];
+              violIdx = i;
+              violSide = 2;
+            }
+          }
+        }
+        if (violIdx >= 0) {
+          state[violIdx] = violSide;
+          continue;
+        }
+
+        let worstDual = 0;
+        let dropIdx = -1;
+        for (let i = 0; i < n; i++) {
+          if (state[i] === 0) continue;
+          let cw = 0;
+          const covRow = cov[i];
+          for (let j = 0; j < n; j++) cw += covRow[j] * wp[j];
+          const g = cw + nu1 + nu2 * mu[i];
+          if (state[i] === 1 && g < -1e-7 && -g > worstDual) {
+            worstDual = -g;
+            dropIdx = i;
+          } else if (state[i] === 2 && g > 1e-7 && g > worstDual) {
+            worstDual = g;
+            dropIdx = i;
+          }
+        }
+        if (dropIdx >= 0) {
+          state[dropIdx] = 0;
+          continue;
+        }
+
+        return wp.map((val, i) => Math.min(maxW[i], Math.max(minW[i], val)));
+      }
+
+      // Fallback to ADMM solution if feasible
+      const sCheck = z.reduce((acc, v) => acc + v, 0);
+      if (Math.abs(sCheck - 1.0) < 1e-4 && (!hasRet || Math.abs(dot(z, mu) - targetRet) < 1e-4)) {
+        return z.map((val, i) => Math.min(maxW[i], Math.max(minW[i], val)));
+      }
+      return null;
+    }
+
+    return { solve, minRetSol, maxRetSol, rMinFeas, rMaxFeas };
   }
 
   // --- MPT Optimization Engine ---
@@ -1952,14 +2120,12 @@
       return { weights: w, ret, cagr, volDrag, rebalBonus, std, sharpe };
     }
 
-    const wGmvp = solveBoxQP(cov, mu, minW, maxW, null);
+    const qp = createBoxQPSolver(cov, mu, minW, maxW);
+    const { minRetSol, maxRetSol, rMinFeas, rMaxFeas } = qp;
+
+    const wGmvp = qp.solve(null);
     if (!wGmvp) throw new Error("Unable to find a Minimum Variance Portfolio within the specified bounds.");
     const gmvp = portStats(wGmvp);
-
-    const minRetSol = solveLinearBox(mu, minW, maxW, false);
-    const maxRetSol = solveLinearBox(mu, minW, maxW, true);
-    const rMinFeas = minRetSol.ret;
-    const rMaxFeas = maxRetSol.ret;
 
     let bestTan = null;
     function considerTan(w) {
@@ -2002,7 +2168,7 @@
         for (let s = 0; s <= steps; s++) {
           const r = lo + (hi - lo) * (s / steps);
           gridR.push(r);
-          const w = solveBoxQP(cov, mu, minW, maxW, r);
+          const w = qp.solve(r);
           if (w) {
             const st = portStats(w);
             considerTan(w);
@@ -2018,7 +2184,7 @@
         const phi = (Math.sqrt(5) - 1) / 2;
 
         function evalAt(r) {
-          const w = solveBoxQP(cov, mu, minW, maxW, r);
+          const w = qp.solve(r);
           if (!w) return -Infinity;
           const st = portStats(w);
           considerTan(w);
@@ -2051,7 +2217,7 @@
       const steps = 40;
       for (let s = 0; s <= steps; s++) {
         const r = rMinFeas + (rMaxFeas - rMinFeas) * (s / steps);
-        considerTan(solveBoxQP(cov, mu, minW, maxW, r));
+        considerTan(qp.solve(r));
       }
     }
 
@@ -2070,7 +2236,7 @@
       for (let i = 0; i < count; i++) {
         const frac = count === 1 ? 0 : i / (count - 1);
         const tr = rStart + (rEnd - rStart) * frac;
-        const w = solveBoxQP(cov, mu, minW, maxW, tr);
+        const w = qp.solve(tr);
         if (w) pts.push(portStats(w));
       }
       return pts;
@@ -2487,7 +2653,7 @@
     if (entries.length < 2 || entries.length > MAX_ASSETS) {
       setFetchStatus(
         "err",
-        `Please enter between 2 and ${MAX_ASSETS} unique assets/baskets separated by commas (e.g. DEF.KHI, HEALTH.KHI, TECH.KHI, GOLD.KHI).`
+        `Please enter between 2 and ${MAX_ASSETS} unique assets/baskets separated by commas (e.g. DEF.KHI, HEALTH.KHI, TECH.KHI, GOLD.KHI, AQMIX, SHRIX).`
       );
       return;
     }
@@ -2818,15 +2984,15 @@
     }
 
     if (!interactive && visible.length > 0) {
-      const legH = 12 + visible.length * 15;
+      const legH = 12 + visible.length * 14;
       const legW = 165;
       const lx = pad.left + 10;
       const ly = pad.top + 8;
       parts.push(`<rect x="${lx}" y="${ly}" width="${legW}" height="${legH}" rx="4" fill="#ffffff" fill-opacity="0.9" stroke="#cbd5e1" stroke-width="0.9"/>`);
       visible.forEach((s, idx) => {
-        const yRow = ly + 15 + idx * 15;
+        const yRow = ly + 14 + idx * 14;
         parts.push(`<line x1="${lx + 8}" y1="${yRow - 3}" x2="${lx + 24}" y2="${yRow - 3}" stroke="${s.color}" stroke-width="${s.strokeWidth}"/>`);
-        parts.push(`<text x="${lx + 30}" y="${yRow}" font-size="10.5" font-weight="${s.isPortfolio ? "700" : "500"}" fill="#1c2430">${escapeHtml(s.label)}</text>`);
+        parts.push(`<text x="${lx + 30}" y="${yRow}" font-size="10" font-weight="${s.isPortfolio ? "700" : "500"}" fill="#1c2430">${escapeHtml(s.label)}</text>`);
       });
     }
 
@@ -3179,6 +3345,7 @@
 
   function updateActiveRows() {
     const n = Number(document.getElementById("numAssets").value);
+    corrTable.classList.toggle("corr-wide", n >= 7);
     for (let i = 0; i < MAX_ASSETS; i++) {
       const active = i < n;
       assetInputs[i].tr.classList.toggle("inactive-row", !active);
@@ -3710,6 +3877,9 @@
     const dateStr = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())} at ${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
     const shortStr = inp.allowShort ? "Yes (unconstrained)" : "No (weight-constrained)";
 
+    const prEl = document.getElementById("print-report");
+    prEl.classList.toggle("pr-compact", inp.n >= 7);
+
     const inRows = inp.names.map((nm, i) => `
       <tr>
         <td class="left">${escapeHtml(nm.slice(0, 14))}</td>
@@ -3721,12 +3891,12 @@
       </tr>
     `).join("");
 
-    const shortNames = inp.names.map(nm => nm.slice(0, 7));
+    const shortNames = inp.names.map(nm => nm.slice(0, inp.n >= 7 ? 6 : 7));
     const corrHeader = `<tr><th></th>${shortNames.map(s => `<th>${escapeHtml(s)}</th>`).join("")}</tr>`;
     const corrRows = inp.names.map((_, i) => `
       <tr>
         <td class="corr-head">${escapeHtml(shortNames[i])}</td>
-        ${inp.corr[i].map((v, j) => `<td class="${i === j ? "corr-diag" : ""}">${fmt(v, 3)}</td>`).join("")}
+        ${inp.corr[i].map((v, j) => `<td class="${i === j ? "corr-diag" : ""}">${fmt(v, inp.n >= 7 ? 2 : 3)}</td>`).join("")}
       </tr>
     `).join("");
 
@@ -3798,7 +3968,7 @@
       `;
     }
 
-    document.getElementById("print-report").innerHTML = `
+    prEl.innerHTML = `
       <div class="pr-header">
         <h1 class="pr-title">MPT Portfolio Report — ${escapeHtml(inp.scenarioName)}</h1>
         <p class="pr-meta">
@@ -3895,7 +4065,7 @@
 
     const payload = {
       app: "MPT Efficient Frontier",
-      version: 7,
+      version: 8,
       saved_at: savedAt,
       scenario_name: raw.scenario_name,
       num_assets: raw.num_assets,
