@@ -1175,8 +1175,8 @@
         <details class="advanced-proxy">
           <summary>Advanced: Custom CORS Proxy (optional)</summary>
           <div class="advanced-proxy-body">
-            <span>By default, public CORS proxies are tried automatically. If you later deploy your own Cloudflare Worker, paste its URL prefix here (e.g. <code>https://my-worker.workers.dev/?url=</code>):</span>
-            <input type="text" id="customProxyInput" placeholder="Leave blank to use automatic public proxies" autocomplete="off" spellcheck="false">
+            <span>A built-in Cloudflare Worker proxy is used automatically (with public CORS proxies as fallback). You can optionally override it with your own proxy URL prefix here (e.g. <code>https://my-worker.workers.dev/?url=</code>):</span>
+            <input type="text" id="customProxyInput" placeholder="Leave blank to use built-in Cloudflare Worker" autocomplete="off" spellcheck="false">
           </div>
         </details>
       </div>
@@ -1384,6 +1384,7 @@
   const HISTORY_STORAGE_KEY = "mpt_efficient_frontier_history_v1";
   const PROXY_STORAGE_KEY = "mpt_custom_cors_proxy_v1";
   const CUSTOM_ETFS_STORAGE_KEY = "mpt_saved_custom_etfs_v1";
+  const DEFAULT_WORKER_PROXY = "https://yahoo-proxy.kimiversen1974.workers.dev/?url=";
   const PERF_START_VALUE = 10000;
 
   const DEFAULT_CUSTOM_ETFS = {
@@ -2427,7 +2428,7 @@
     };
   }
 
-  // --- Yahoo Finance Fetcher (CORS Proxy with Automatic Fallback) ---
+  // --- Yahoo Finance Fetcher (Built-in Cloudflare Worker + Public CORS Proxy Fallbacks) ---
   function setFetchStatus(kind, msg) {
     const el = document.getElementById("fetchStatus");
     if (!msg) {
@@ -2465,6 +2466,9 @@
       } else {
         list.push({ name: "Custom proxy", url: customPrefix + encodeURIComponent(targetUrl) });
       }
+    }
+    if (!customPrefix || customPrefix !== DEFAULT_WORKER_PROXY) {
+      list.push({ name: "Cloudflare Worker", url: DEFAULT_WORKER_PROXY + encodeURIComponent(targetUrl) });
     }
     list.push(
       { name: "corsproxy.io", url: `https://corsproxy.io/?url=${encodeURIComponent(targetUrl)}` },
@@ -2755,7 +2759,7 @@
     } catch (err) {
       setFetchStatus(
         "err",
-        `${err.message} If public CORS proxies are temporarily rate-limited, try again in a few seconds or set a custom proxy below.`
+        `${err.message} If proxies are temporarily rate-limited, try again in a few seconds or set a custom proxy below.`
       );
     } finally {
       btn.disabled = false;
@@ -4065,7 +4069,7 @@
 
     const payload = {
       app: "MPT Efficient Frontier",
-      version: 8,
+      version: 9,
       saved_at: savedAt,
       scenario_name: raw.scenario_name,
       num_assets: raw.num_assets,
